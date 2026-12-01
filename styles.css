@@ -10,3 +10,41 @@
 @media(max-width:900px){.hero{padding-left:6%;padding-right:6%;grid-template-columns:1fr 1fr}.hero h1{font-size:clamp(65px,10vw,100px)}.product-grid{grid-template-columns:repeat(2,1fr);row-gap:35px}.manifesto{gap:6%;padding-left:6%;padding-right:6%}.section-pad{padding-left:6%;padding-right:6%}}
 @media(max-width:650px){.announcement{font-size:9px;padding:0 4%;letter-spacing:.5px}.announcement a{display:none}.site-header{height:72px;padding:0 5%}.brand img{width:45px;height:45px}.brand-wordmark{font-size:21px}.brand-wordmark small{font-size:11px}.menu-toggle{display:block}.nav{display:none;position:absolute;top:72px;left:0;right:0;background:var(--paper);padding:20px 5%;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:20px}.nav.open{display:flex}.cart-trigger{align-self:flex-start}.hero{display:flex;flex-direction:column;padding:55px 7% 25px;min-height:0}.hero h1{font-size:clamp(72px,19vw,115px)}.hero-text{font-size:14px;margin:23px 0}.hero-proof{margin-top:30px}.hero-art{min-height:330px;margin-top:10px}.cookie-hero{width:245px;height:245px}.burst-one{right:6%;top:4%}.burst-two{bottom:8%;left:5%}.hero-stamp{right:4%;bottom:0;font-size:22px}.hero-bottom{font-size:8px;padding-top:30px}.section-pad{padding:70px 7%}.section-heading{display:block}.section-heading h2{font-size:67px;margin-bottom:18px}.section-heading>p{font-size:13px}.product-grid{gap:25px 12px}.product-visual{height:205px}.cookie-card{width:145px;height:145px}.product-tag{font-size:8px;top:9px;left:8px;padding:6px}.product-info{min-height:165px;padding-top:12px}.product-info h3{font-size:19px}.product-info p{font-size:11px}.product-buy{align-items:flex-start;gap:8px;flex-direction:column}.product-buy strong{font-size:22px}.add-btn{width:100%}.manifesto{display:flex;flex-direction:column;padding:65px 8%;gap:45px}.manifesto-image{width:82%;align-self:flex-start}.manifesto h2{font-size:66px}.manifesto-side{display:none}.promise-grid{grid-template-columns:1fr;gap:25px}.promise-grid>div{padding-top:13px}.promise-grid h3{margin-top:9px}.cta-band{padding:42px 7%;align-items:flex-start;flex-direction:column}.cta-band h2{font-size:66px}.faq .section-heading{margin-bottom:20px}.faq summary{font-size:18px}.footer{padding:45px 7% 18px}.footer-top{align-items:flex-start;flex-direction:column;padding-bottom:35px}.footer-slogan{font-size:47px}.footer-bottom{flex-wrap:wrap;font-size:9px}.footer-bottom span:nth-child(2){display:none}.cart-panel{padding:25px 22px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* FOTOGRAFÍAS DEL CATÁLOGO BRICK'S */
+
+.product-visual {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #e1d4c7;
+}
+
+.product-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.4s ease;
+}
+
+.product-card:hover .product-photo {
+    transform: scale(1.05);
+}
+
+.product-tag {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 2;
+}
+
+.visual-number {
+    position: absolute;
+    bottom: 8px;
+    right: 12px;
+    z-index: 2;
+}
