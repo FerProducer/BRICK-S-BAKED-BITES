@@ -63,35 +63,130 @@
 
     <section class="ticker" aria-label="Promesa de marca"><div>BIG COOKIES <b>✳</b> BIG CHIPS <b>✳</b> BIG ATTITUDE <b>✳</b> FRESHLY BAKED <b>✳</b> BIG COOKIES <b>✳</b> BIG CHIPS <b>✳</b> BIG ATTITUDE <b>✳</b></div></section>
 
-    <section class="menu-section section-pad" id="menu">
-      <div class="section-heading">
-        <div><p class="eyebrow">EL MOMENTO MÁS DIFÍCIL: ELEGIR</p><h2>THE <em>MENU.</em></h2></div>
-        <p>Una buena galleta no necesita explicación.<br>Pero sí merece una buena mordida.</p>
-         <p>PROXIMAMENTE MAS RECETAS DISPONIBLES.</p>
+    
+<section class="menu-section section-pad" id="menu">
+
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">EL MOMENTO MÁS DIFÍCIL: ELEGIR</p>
+      <h2>THE <em>MENU.</em></h2>
+    </div>
+    <div>
+      <p>Una buena galleta no necesita explicación.<br>
+      Pero sí merece una buena mordida.</p>
+      <p><strong>PRÓXIMAMENTE MÁS RECETAS DISPONIBLES.</strong></p>
+    </div>
+  </div>
+
+  <div class="menu-filters" role="group" aria-label="Filtrar productos">
+    <button class="filter active" data-filter="all">TODAS</button>
+    <button class="filter" data-filter="classic">CLÁSICAS</button>
+    <button class="filter" data-filter="special">ESPECIALES</button>
+    <button class="filter" data-filter="boxes">CAJAS</button>
+  </div>
+
+  <div class="product-grid" id="productGrid">
+
+    <!-- PRODUCTO 01 -->
+    <article class="product-card" data-category="classic">
+      <div class="product-visual">
+        <img class="product-photo"
+          src="assets/chocolate-chip.webp"
+          alt="Galleta Chocolate Chip con abundantes chispas de chocolate"
+          loading="lazy">
+        <span class="product-tag">FAN FAVORITE</span>
+        <span class="visual-number">01</span>
       </div>
-      <div class="menu-filters" role="group" aria-label="Filtrar productos">
-        <button class="filter active" data-filter="all">TODAS</button><button class="filter" data-filter="classic">CLÁSICAS</button><button class="filter" data-filter="special">ESPECIALES</button><button class="filter" data-filter="boxes">CAJAS</button>
+
+      <div class="product-info">
+        <div>
+          <h3>CHOCOLATE CHIP</h3>
+          <p>La clásica. Doradita por fuera, suave por dentro y cargada de chispas.</p>
+        </div>
+        <div class="product-buy">
+          <strong>$35 <small>MXN</small></strong>
+          <button class="add-btn" data-id="chip">AGREGAR +</button>
+        </div>
       </div>
-      <div class="product-grid" id="productGrid">
-         <article class="product-card" data-category="classic">
-          <div class="product-visual visual-choco"><span class="product-tag">FAN FAVORITE</span><div class="cookie cookie-card"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="visual-number">01</span></div>
-          <div class="product-info"><div><h3>CHOCOLATE CHIP</h3><p>La clásica. Doradita por fuera, suave por dentro y cargada de chispas.</p></div><div class="product-buy"><strong>$35 <small>MXN</small></strong><button class="add-btn" data-id="chip">AGREGAR +</button></div></div>
-        </article>
-        <article class="product-card" data-category="special">
-          <div class="product-visual visual-double"><span class="product-tag">CHOCOLATE MODE</span><div class="cookie cookie-card dark-cookie"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="visual-number">02</span></div>
-          <div class="product-info"><div><h3>DOUBLE CHOCOLATE</h3><p>Chocolate por dentro, chocolate por fuera. Cero arrepentimientos.</p></div><div class="product-buy"><strong>$40 <small>MXN</small></strong><button class="add-btn" data-id="double">AGREGAR +</button></div></div>
-        </article>
-        <article class="product-card" data-category="special">
-          <div class="product-visual visual-caramel"><span class="product-tag">EXTRA CRAVING</span><div class="cookie cookie-card caramel-cookie"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="visual-number">03</span></div>
-          <div class="product-info"><div><h3>CHUNKY CARAMEL</h3><p>Una mordida generosa con notas de caramelo y mucho carácter.</p></div><div class="product-buy"><strong>$45 <small>MXN</small></strong><button class="add-btn" data-id="caramel">AGREGAR +</button></div></div>
-        </article>
-        <article class="product-card" data-category="boxes">
-          <div class="product-visual visual-box"><span class="product-tag">PARA COMPARTIR… O NO</span><div class="box-illustration"><span>15</span><small>BITES<br>INSIDE</small></div><span class="visual-number">01</span></div>
-          <div class="product-info"><div><h3>THE BITE BOX</h3><p>Una caja de galletas para llevar el antojo al siguiente nivel..</p></div><div class="product-buy"><strong>$60 <small>MXN</small></strong><button class="add-btn" data-id="box6">AGREGAR +</button></div></div>
-        </article>
+    </article>
+
+    <!-- PRODUCTO 02 -->
+    <article class="product-card" data-category="special">
+      <div class="product-visual">
+        <img class="product-photo"
+          src="assets/double-chocolate.webp"
+          alt="Galleta Double Chocolate con trozos de chocolate"
+          loading="lazy">
+        <span class="product-tag">CHOCOLATE MODE</span>
+        <span class="visual-number">02</span>
       </div>
-      <p class="demo-note">* Catálogo y precios de demostración: confirma y actualiza productos, disponibilidad y precios antes de publicar.</p>
-    </section>
+
+      <div class="product-info">
+        <div>
+          <h3>DOUBLE CHOCOLATE</h3>
+          <p>Chocolate por dentro, chocolate por fuera. Cero arrepentimientos.</p>
+        </div>
+        <div class="product-buy">
+          <strong>$40 <small>MXN</small></strong>
+          <button class="add-btn" data-id="double">AGREGAR +</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- PRODUCTO 03 -->
+    <article class="product-card" data-category="special">
+      <div class="product-visual">
+        <img class="product-photo"
+          src="assets/chunky-caramel.webp"
+          alt="Galleta Chunky Caramel con chocolate y caramelo"
+          loading="lazy">
+        <span class="product-tag">EXTRA CRAVING</span>
+        <span class="visual-number">03</span>
+      </div>
+
+      <div class="product-info">
+        <div>
+          <h3>CHUNKY CARAMEL</h3>
+          <p>Una mordida generosa con notas de caramelo y mucho carácter.</p>
+        </div>
+        <div class="product-buy">
+          <strong>$45 <small>MXN</small></strong>
+          <button class="add-btn" data-id="caramel">AGREGAR +</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- PRODUCTO 04 -->
+    <article class="product-card" data-category="boxes">
+      <div class="product-visual">
+        <img class="product-photo"
+          src="assets/bite-box-6.webp"
+          alt="Caja de galletas BRICK'S BAKED BITES"
+          loading="lazy">
+        <span class="product-tag">PARA COMPARTIR… O NO</span>
+        <span class="visual-number">04</span>
+      </div>
+
+      <div class="product-info">
+        <div>
+          <h3>THE BITE BOX</h3>
+          <p>Una caja de 15 galletas para llevar el antojo al siguiente nivel.</p>
+        </div>
+        <div class="product-buy">
+          <strong>$60 <small>MXN</small></strong>
+          <button class="add-btn" data-id="box6">AGREGAR +</button>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <p class="demo-note">
+    * Consulta disponibilidad de sabores y pedidos.
+  </p>
+
+</section>
+
 
     <section class="manifesto" id="nosotros">
       <div class="manifesto-image"><img src="assets/logo-bricks.webp" alt="Mr. White, personaje de BRICK'S BAKED BITES"><span class="image-note">MEET THE BITE<br>BEHIND THE BRAND.</span></div>
