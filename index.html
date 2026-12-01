@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#542e0c">
+  <title>BRICK’S BAKED BITES | Galletas recién horneadas en Delicias</title>
+  <meta name="description" content="Galletas con mucho carácter, chocolate real y horneado fresco. Descubre BRICK’S BAKED BITES en Delicias, Chihuahua y pide por WhatsApp.">
+  <meta name="keywords" content="galletas, galletas con chispas de chocolate, galletas artesanales, Delicias Chihuahua, BRICK'S BAKED BITES">
+  <meta property="og:title" content="BRICK’S BAKED BITES — The crunch you crave">
+  <meta property="og:description" content="Galletas con carácter. Recién horneadas en Delicias, Chihuahua.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/logo-bricks.webp">
+  <link rel="icon" href="assets/logo-bricks.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"Bakery",
+    "name":"BRICK’S BAKED BITES",
+    "description":"Galletas recién horneadas en Delicias, Chihuahua.",
+    "telephone":"+52 639 134 2577",
+    "address":{"@type":"PostalAddress","addressLocality":"Delicias","addressRegion":"Chihuahua","addressCountry":"MX"},
+    "priceRange":"$"
+  }
+  </script>
+</head>
+<body>
+  <div class="announcement"><span>RECIÉN HORNEADAS · CHOCOLATE REAL · DELICIAS, CHIHUAHUA</span><a href="#menu">DESCUBRE EL MENÚ ↓</a></div>
+  <header class="site-header">
+    <a class="brand" href="#inicio" aria-label="BRICK'S BAKED BITES, inicio">
+      <img src="assets/logo-bricks.webp" alt="Logotipo BRICK'S BAKED BITES">
+      <span class="brand-wordmark">BRICK’S <small>BAKED BITES</small></span>
+    </a>
+    <button class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <nav class="nav">
+      <a href="#menu">EL MENÚ</a><a href="#nosotros">LA ACTITUD</a><a href="#faq">PREGUNTAS</a>
+      <button class="cart-trigger" id="openCart" aria-label="Abrir carrito">TU CAJA <span id="cartCount">0</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> DELICIAS, CHIHUAHUA · EST. 2026</p>
+        <h1>THE CRUNCH<br>YOU <em>CRAVE.</em></h1>
+        <p class="hero-text">No son cualquier galleta. Son mordidas generosas, chocolate de verdad y ese crunch que te hace volver por otra.</p>
+        <div class="hero-actions"><a class="btn btn-dark" href="#menu">QUIERO UNA GALLETA <span>↗</span></a><a class="text-link" href="#nosotros">CONOCE LA ACTITUD ↓</a></div>
+        <div class="hero-proof"><span class="proof-star">★</span><div><strong>100% REAL CHIPS</strong><small>EL ANTOJO VA EN SERIO.</small></div></div>
+      </div>
+      <div class="hero-art" aria-label="Ilustración de galleta con chispas de chocolate">
+        <div class="burst burst-one">BIG<br>BITES!</div><div class="burst burst-two">FRESH<br>BAKED</div>
+        <div class="cookie cookie-hero"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="crumb crumb-a"></div><div class="crumb crumb-b"></div><div class="crumb crumb-c"></div>
+        <div class="hero-stamp">BRICK’S<br><small>BAKED BITES</small></div>
+        <span class="art-caption">NO SHARING<br>REQUIRED.</span>
+      </div>
+      <div class="hero-bottom"><span>01 / HECHAS PARA DISFRUTAR</span><span>DESLIZA Y ELIGE TU FAVORITA ↓</span></div>
+    </section>
+
+    <section class="ticker" aria-label="Promesa de marca"><div>BIG COOKIES <b>✳</b> BIG CHIPS <b>✳</b> BIG ATTITUDE <b>✳</b> FRESHLY BAKED <b>✳</b> BIG COOKIES <b>✳</b> BIG CHIPS <b>✳</b> BIG ATTITUDE <b>✳</b></div></section>
+
+    <section class="menu-section section-pad" id="menu">
+      <div class="section-heading">
+        <div><p class="eyebrow">EL MOMENTO MÁS DIFÍCIL: ELEGIR</p><h2>THE <em>MENU.</em></h2></div>
+        <p>Una buena galleta no necesita explicación.<br>Pero sí merece una buena mordida.</p>
+      </div>
+      <div class="menu-filters" role="group" aria-label="Filtrar productos">
+        <button class="filter active" data-filter="all">TODAS</button><button class="filter" data-filter="classic">CLÁSICAS</button><button class="filter" data-filter="special">ESPECIALES</button><button class="filter" data-filter="boxes">CAJAS</button>
+      </div>
+      <div class="product-grid" id="productGrid">
+        <article class="product-card" data-category="classic">
+          <div class="product-visual visual-choco"><span class="product-tag">FAN FAVORITE</span><div class="cookie cookie-card"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="visual-number">01</span></div>
+          <div class="product-info"><div><h3>CHOCOLATE CHIP</h3><p>La clásica. Doradita por fuera, suave por dentro y cargada de chispas.</p></div><div class="product-buy"><strong>$35 <small>MXN</small></strong><button class="add-btn" data-id="chip">AGREGAR +</button></div></div>
+        </article>
+        <article class="product-card" data-category="special">
+          <div class="product-visual visual-double"><span class="product-tag">CHOCOLATE MODE</span><div class="cookie cookie-card dark-cookie"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="visual-number">02</span></div>
+          <div class="product-info"><div><h3>DOUBLE CHOCOLATE</h3><p>Chocolate por dentro, chocolate por fuera. Cero arrepentimientos.</p></div><div class="product-buy"><strong>$40 <small>MXN</small></strong><button class="add-btn" data-id="double">AGREGAR +</button></div></div>
+        </article>
+        <article class="product-card" data-category="special">
+          <div class="product-visual visual-caramel"><span class="product-tag">EXTRA CRAVING</span><div class="cookie cookie-card caramel-cookie"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="visual-number">03</span></div>
+          <div class="product-info"><div><h3>CHUNKY CARAMEL</h3><p>Una mordida generosa con notas de caramelo y mucho carácter.</p></div><div class="product-buy"><strong>$45 <small>MXN</small></strong><button class="add-btn" data-id="caramel">AGREGAR +</button></div></div>
+        </article>
+        <article class="product-card" data-category="boxes">
+          <div class="product-visual visual-box"><span class="product-tag">PARA COMPARTIR… O NO</span><div class="box-illustration"><span>6</span><small>BITES<br>INSIDE</small></div><span class="visual-number">04</span></div>
+          <div class="product-info"><div><h3>THE BITE BOX · 6</h3><p>Seis galletas para llevar el antojo al siguiente nivel. Elige tus favoritas.</p></div><div class="product-buy"><strong>$195 <small>MXN</small></strong><button class="add-btn" data-id="box6">AGREGAR +</button></div></div>
+        </article>
+      </div>
+      <p class="demo-note">* Catálogo y precios de demostración: confirma y actualiza productos, disponibilidad y precios antes de publicar.</p>
+    </section>
+
+    <section class="manifesto" id="nosotros">
+      <div class="manifesto-image"><img src="assets/logo-bricks.webp" alt="Mr. White, personaje de BRICK'S BAKED BITES"><span class="image-note">MEET THE BITE<br>BEHIND THE BRAND.</span></div>
+      <div class="manifesto-copy"><p class="eyebrow">NO HACEMOS GALLETAS ABURRIDAS</p><h2>SMALL BATCH.<br><em>BIG ATTITUDE.</em></h2><p>En BRICK’S BAKED BITES creemos que una galleta tiene que ser memorable desde que abres la caja. Por eso apostamos por porciones generosas, textura irresistible y chocolate que sí se nota.</p><p>Somos de Delicias, Chihuahua. Horneamos para quienes se toman en serio el antojo.</p><a class="btn btn-yellow" href="#menu">ENCUENTRA TU BITE <span>↗</span></a></div>
+      <div class="manifesto-side">BOLD. CRUNCHY. UNCOMPROMISING.</div>
+    </section>
+
+    <section class="promise section-pad">
+      <p class="eyebrow">THE BRICK’S STANDARD</p><div class="promise-grid">
+        <div><span>01</span><h3>REAL CHOCOLATE</h3><p>El chocolate no es decoración. Es parte de la experiencia.</p></div>
+        <div><span>02</span><h3>FRESHLY BAKED</h3><p>El objetivo: que cada mordida se sienta recién hecha.</p></div>
+        <div><span>03</span><h3>NO BORING BITES</h3><p>Sabores con personalidad y porciones que se hacen notar.</p></div>
+      </div>
+    </section>
+
+    <section class="cta-band"><div><p class="eyebrow">YOUR NEXT FAVORITE COOKIE IS HERE</p><h2>GOT A <em>CRAVING?</em></h2></div><a class="btn btn-yellow" href="#menu">ARMA TU CAJA ↗</a></section>
+
+    <section class="faq section-pad" id="faq">
+      <div class="section-heading"><div><p class="eyebrow">ANTES DE DAR LA PRIMERA MORDIDA</p><h2>GOOD TO <em>KNOW.</em></h2></div><p>¿Tienes dudas? Aquí van algunas respuestas.</p></div>
+      <div class="faq-list">
+        <details><summary>¿Cómo hago mi pedido? <span>＋</span></summary><p>Agrega tus productos a la caja y envía tu pedido por WhatsApp. Confirmaremos disponibilidad, total y forma de entrega.</p></details>
+        <details><summary>¿Dónde están ubicados? <span>＋</span></summary><p>BRICK’S BAKED BITES está en Delicias, Chihuahua. Los detalles de entrega o punto de encuentro se confirman al realizar el pedido.</p></details>
+        <details><summary>¿Puedo pedir una caja surtida? <span>＋</span></summary><p>Sí. Escribe tus preferencias en las notas del pedido y confirmaremos las combinaciones disponibles.</p></details>
+        <details><summary>¿Qué alérgenos contienen? <span>＋</span></summary><p>La receta y el manejo de alérgenos deben confirmarse con el equipo antes de comprar. Si tienes alguna alergia, consúltanos antes de realizar tu pedido.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-top"><div class="footer-brand"><img src="assets/logo-bricks.webp" alt=""><div>BRICK’S<small>BAKED BITES</small></div></div><div class="footer-slogan">THE CRUNCH<br><em>YOU CRAVE.</em></div><div class="footer-contact"><span>ORDENA / PREGUNTA</span><a href="https://wa.me/526391342577" target="_blank" rel="noopener">639 134 2577 ↗</a><small>DELICIAS, CHIHUAHUA, MX</small></div></div>
+    <div class="footer-bottom"><span>© <span id="year"></span> BRICK’S BAKED BITES.</span><span>MADE FOR THE LOVE OF THE BITE.</span><a href="#inicio">VOLVER ARRIBA ↑</a></div>
+  </footer>
+
+  <div class="cart-overlay" id="cartOverlay" aria-hidden="true">
+    <div class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+      <div class="cart-head"><div><p class="eyebrow">YA CASI ES TUYO</p><h2 id="cartTitle">YOUR <em>BOX.</em></h2></div><button id="closeCart" class="close-cart" aria-label="Cerrar carrito">×</button></div>
+      <div id="cartItems" class="cart-items"><p class="empty-cart">Tu caja está esperando algo delicioso.</p></div>
+      <div class="cart-total"><span>SUBTOTAL</span><strong id="cartTotal">$0 MXN</strong></div>
+      <label class="notes-label" for="orderNotes">NOTAS DEL PEDIDO (OPCIONAL)</label><textarea id="orderNotes" placeholder="Sabores, cantidades o alguna indicación…"></textarea>
+      <button class="btn btn-dark checkout-btn" id="checkout">ENVIAR PEDIDO POR WHATSAPP ↗</button>
+      <small class="cart-disclaimer">El pedido se confirma por WhatsApp. Costos de envío, disponibilidad y pago se acuerdan directamente.</small>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
