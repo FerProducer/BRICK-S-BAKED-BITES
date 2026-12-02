@@ -1,9 +1,9 @@
 const WHATSAPP_NUMBER = "526392331644";
 // Actualiza nombres y precios aquí antes de publicar. Precios iniciales de demostración.
 const PRODUCTS = {
-  chip: {name:"Chocolate Chip", price:40},
-  double: {name:"Double Chocolate", price:50},
-  caramel: {name:"Chunky Caramel", price:50},
+  chip: {name:"Chocolate Chip", price:35},
+  double: {name:"Double Chocolate", price:40},
+  caramel: {name:"Chunky Caramel", price:45},
   box6: {name:"The Bite Box", price:60}
 };
 const cart = {};
