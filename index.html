@@ -12,6 +12,11 @@
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/logo-bricks.webp">
   <link rel="icon" href="assets/logo-bricks.webp" type="image/webp">
+  <link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Brick’s Bites">
+<link rel="apple-touch-icon" href="assets/logo-bricks.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -165,5 +170,16 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
+
+  <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch((err) => {
+        console.error("Error al registrar Service Worker:", err);
+      });
+    });
+  }
+</script>
+  
 </body>
 </html>
