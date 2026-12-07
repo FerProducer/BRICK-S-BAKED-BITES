@@ -210,6 +210,30 @@
     });
   }
 </script>
+
+<script>
+  (function () {
+    const hero = document.getElementById("inicio");
+    if (!hero) return;
+
+    let dismissed = false;
+
+    const hideHeroOnScroll = () => {
+      if (!dismissed && window.scrollY > 40) {
+        dismissed = true;
+        hero.classList.add("hero-dismissed");
+        document.body.classList.add("hero-hidden");
+
+        setTimeout(() => {
+          hero.style.display = "none";
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }, 460);
+      }
+    };
+
+    window.addEventListener("scroll", hideHeroOnScroll, { passive: true });
+  })();
+</script>
   
 </body>
 </html>
