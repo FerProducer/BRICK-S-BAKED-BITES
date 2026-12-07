@@ -169,6 +169,36 @@
     </div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- BOTON FLOTANTE -->
+  
+  <button class="cart-trigger floating-cart" id="floatingCart" aria-label="Abrir carrito">
+    TU CAJA <span id="floatingCartCount">0</span>
+  </button>
+
+  <script>
+    (function () {
+      const mainBtn = document.getElementById("openCart");
+      const mainCount = document.getElementById("cartCount");
+      const floatBtn = document.getElementById("floatingCart");
+      const floatCount = document.getElementById("floatingCartCount");
+
+      if (!mainBtn || !mainCount || !floatBtn || !floatCount) return;
+
+      floatBtn.addEventListener("click", () => mainBtn.click());
+
+      const syncCount = () => {
+        floatCount.textContent = mainCount.textContent;
+      };
+      syncCount();
+
+      new MutationObserver(syncCount).observe(mainCount, {
+        childList: true,
+        characterData: true,
+        subtree: true
+      });
+    })();
+  </script>
   <script src="app.js"></script>
 
   <script>
