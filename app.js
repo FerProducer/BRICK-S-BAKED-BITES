@@ -1,4 +1,4 @@
-const WHATSAPP_NUMBER = "526392331644";
+const WHATSAPP_NUMBER = "5216392331644";
 // Actualiza nombres y precios aquí antes de publicar. Precios iniciales de demostración.
 const PRODUCTS = {
   chip: {name:"Chocolate Chip", price:35},
