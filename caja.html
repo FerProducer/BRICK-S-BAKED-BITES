@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#542e0c">
+  <title>CAJA POS | BRICK’S BAKED BITES</title>
+  <link rel="icon" href="assets/logo-bricks.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="caja.css">
+</head>
+<body>
+
+  <!-- PANTALLA DE BLOQUEO POR PIN -->
+  <div class="pin-gate" id="pinGate">
+    <div class="pin-card">
+      <img src="assets/logo-bricks.webp" alt="BRICK'S BAKED BITES">
+      <p class="eyebrow">SISTEMA DE PUNTO DE VENTA</p>
+      <h1>CAJA <em>BRICK’S.</em></h1>
+      <p class="pin-sub">Ingresa el PIN operativo para abrir el panel.</p>
+      <input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="••••">
+      <button class="btn btn-dark full" id="pinSubmit">ENTRAR A CAJA ↗</button>
+      <small id="pinError" class="error-msg"></small>
+      <a href="index.html" class="back-link">← Volver al menú público</a>
+    </div>
+  </div>
+
+  <!-- INTERFAZ PRINCIPAL POS -->
+  <header class="pos-header">
+    <div class="pos-brand">
+      <img src="assets/logo-bricks.webp" alt="Logo">
+      <div>
+        <strong>BRICK’S <small>CAJA POS</small></strong>
+        <span id="turnoBadge" class="badge badge-closed">TURNO CERRADO</span>
+      </div>
+    </div>
+
+    <nav class="pos-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="cobro">1. COBRO / INVENTARIO</button>
+      <button class="tab-btn" data-tab="pedidos">2. PEDIDOS WEB / WA <span id="pendingCount" class="pill">0</span></button>
+      <button class="tab-btn" data-tab="corte">3. CORTE Y MOVIMIENTOS</button>
+    </nav>
+
+    <div class="pos-actions">
+      <button class="btn btn-outline" id="btnSync" title="Sincronizar con Google Sheets">↻ SINCRONIZAR</button>
+      <a class="btn btn-outline" href="index.html">MENÚ ↗</a>
+    </div>
+  </header>
+
+  <main class="pos-main">
+    <!-- TAB 1: COBRO DIRECTO E INVENTARIO -->
+    <section class="tab-panel active" id="tab-cobro">
+      <div class="pos-grid">
+        <div class="catalog-area">
+          <div class="section-bar">
+            <h2>PRODUCTOS E INVENTARIO</h2>
+            <span id="syncStatus" class="status-text">Listo</span>
+          </div>
+          <div class="pos-products" id="posProducts"></div>
+        </div>
+
+        <aside class="ticket-area">
+          <div class="ticket-head">
+            <h2>TICKET ACTUAL</h2>
+            <button class="link-danger" id="clearTicket">Vaciar</button>
+          </div>
+
+          <div class="field-group">
+            <label for="saleOrigin">ORIGEN DE VENTA</label>
+            <select id="saleOrigin">
+              <option value="MOSTRADOR">Mostrador / Entrega Directa</option>
+              <option value="WHATSAPP">Pedido Directo WhatsApp</option>
+              <option value="B2B">Mayoreo / Cafetería (B2B)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="saleClient">CLIENTE (OPCIONAL)</label>
+            <input type="text" id="saleClient" placeholder="Ej. Mostrador, Juan Pérez, Café...">
+          </div>
+
+          <div class="ticket-items" id="ticketItems">
+            <p class="empty-msg">Toca un producto para agregarlo al ticket.</p>
+          </div>
+
+          <div class="ticket-summary">
+            <div class="row-total">
+              <span>TOTAL A COBRAR</span>
+              <strong id="ticketTotal">$0 MXN</strong>
+            </div>
+
+            <div class="field-group">
+              <label for="paymentMethod">MÉTODO DE PAGO</label>
+              <select id="paymentMethod">
+                <option value="EFECTIVO">Efectivo</option>
+                <option value="TRANSFERENCIA">Transferencia</option>
+                <option value="TARJETA">Tarjeta</option>
+              </select>
+            </div>
+
+            <div class="field-group" id="cashReceivedGroup">
+              <label for="cashReceived">EFECTIVO RECIBIDO ($ MXN)</label>
+              <input type="number" id="cashReceived" min="0" step="1" placeholder="Ej. 100">
+              <div class="change-box">Cambio a entregar: <strong id="cashChange">$0 MXN</strong></div>
+            </div>
+
+            <button class="btn btn-yellow full" id="btnCheckoutPOS">COBRAR Y DESCONTAR STOCK ↗</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: RECEPCIÓN DE PEDIDOS WEB / WHATSAPP -->
+    <section class="tab-panel" id="tab-pedidos">
+      <div class="section-bar">
+        <h2>PEDIDOS RECIBIDOS DESDE WEB / WHATSAPP</h2>
+        <button class="btn btn-dark" id="btnNewManualOrder">+ REGISTRAR PEDIDO MANUAL</button>
+      </div>
+      <div class="orders-list" id="ordersList">
+        <p class="empty-msg">No hay pedidos pendientes por cobrar.</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: APERTURA, MOVIMIENTOS Y CORTE DE CAJA -->
+    <section class="tab-panel" id="tab-corte">
+      <div class="corte-grid">
+        <!-- BLOQUE APERTURA / CIERRE -->
+        <div class="card-box">
+          <h2>CONTROL DE TURNO</h2>
+          <div id="turnoOpenForm">
+            <p class="muted">Abre turno antes de registrar ventas en efectivo y realizar el corte del día.</p>
+            <div class="field-group">
+              <label for="cashierName">CAJERO / RESPONSABLE</label>
+              <input type="text" id="cashierName" value="Luis Fernando">
+            </div>
+            <div class="field-group">
+              <label for="openingFund">FONDO INICIAL EN CAJA ($ MXN)</label>
+              <input type="number" id="openingFund" min="0" step="1" value="300">
+            </div>
+            <button class="btn btn-yellow full" id="btnOpenTurno">ABRIR TURNO DE CAJA ↗</button>
+          </div>
+
+          <div id="turnoCloseForm" style="display:none;">
+            <div class="kpis" id="turnoKpis"></div>
+            <div class="field-group">
+              <label for="countedCash">EFECTIVO FÍSICO CONTADO AL CIERRE ($ MXN)</label>
+              <input type="number" id="countedCash" min="0" step="1" placeholder="Ingresa el total contado en gaveta">
+            </div>
+            <button class="btn btn-dark full" id="btnCloseTurno">CERRAR TURNO Y GENERAR CORTE</button>
+          </div>
+        </div>
+
+        <!-- BLOQUE ENTRADAS / SALIDAS DE EFECTIVO -->
+        <div class="card-box">
+          <h2>ENTRADAS Y SALIDAS DE EFECTIVO</h2>
+          <p class="muted">Registra compra de insumos urgentes, cambio o ingresos extra durante el turno.</p>
+          <div class="field-group">
+            <label for="movType">TIPO DE MOVIMIENTO</label>
+            <select id="movType">
+              <option value="SALIDA">Salida de efectivo (Gasto / Insumo)</option>
+              <option value="ENTRADA">Entrada de efectivo (Ingreso extra)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="movConcept">CONCEPTO</label>
+            <input type="text" id="movConcept" placeholder="Ej. Bolsa de hielo, chispas extra, cambio...">
+          </div>
+          <div class="field-group">
+            <label for="movAmount">MONTO ($ MXN)</label>
+            <input type="number" id="movAmount" min="1" step="1" placeholder="Ej. 85">
+          </div>
+          <button class="btn btn-yellow full" id="btnAddMov">GUARDAR MOVIMIENTO</button>
+
+          <h3 class="sub-h3">MOVIMIENTOS DEL TURNO ACTUAL</h3>
+          <div id="movList" class="mov-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="posToast"></div>
+  <script src="caja.js"></script>
+</body>
+</html>
