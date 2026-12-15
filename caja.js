@@ -36,6 +36,10 @@ $("pinSubmit").addEventListener("click", () => {
   }
 });
 
+$("pinInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") $("pinSubmit").click();
+});
+
 if (sessionStorage.getItem("bricks_pos_auth") === "1") {
   $("pinGate").style.display = "none";
 }
@@ -60,7 +64,7 @@ async function syncFromSheets() {
 
   $("syncStatus").textContent = "Sincronizando...";
   try {
-    const res = await fetch(`${APPS_SCRIPT_URL}?action=sync`);
+    const res = await fetch(`${APPS_SCRIPT_URL}?action=sync`, { cache: "no-store" });
     const data = await res.json();
     if (data.ok) {
       if (data.productos && data.productos.length) state.productos = data.productos;
@@ -68,8 +72,11 @@ async function syncFromSheets() {
       state.ventas = data.ventas || [];
       state.movimientos = data.movimientos || [];
       $("syncStatus").textContent = `Conectado · ${new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}`;
+    } else {
+      $("syncStatus").textContent = data.error || "Error al sincronizar";
     }
   } catch (err) {
+    console.error("Error GET Apps Script:", err);
     $("syncStatus").textContent = "Sin conexión (usando caché local)";
   }
   renderAll();
@@ -80,11 +87,25 @@ async function postToSheets(payload) {
     showToast("Configura tu URL de Google Apps Script primero.");
     return { ok: false };
   }
-  const res = await fetch(APPS_SCRIPT_URL, {
-    method: "POST",
-    body: JSON.stringify(payload)
-  });
-  return res.json();
+  try {
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(payload)
+    });
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch (_) {
+      return { ok: true, raw: text };
+    }
+  } catch (err) {
+    console.error("Error POST Apps Script:", err);
+    showToast("Error de conexión con Google Sheets. Revisa permisos del Script.");
+    return { ok: false, error: String(err) };
+  }
 }
 
 // 4. RENDERIZADO DE PRODUCTOS Y TICKET
@@ -195,7 +216,11 @@ $("btnCheckoutPOS").addEventListener("click", async () => {
   const total = state.ticket.reduce((acc, i) => acc + i.precio * i.qty, 0);
   const resumen = state.ticket.map((i) => `${i.qty}x ${i.nombre}`).join(", ");
 
-  $("btnCheckoutPOS").disabled = true;
+  const btn = $("btnCheckoutPOS");
+  const prevText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "COBRANDO...";
+
   const res = await postToSheets({
     action: "registrar_venta",
     id_turno: state.turnoActivo.id_turno,
@@ -206,14 +231,18 @@ $("btnCheckoutPOS").addEventListener("click", async () => {
     total,
     metodo_pago: $("paymentMethod").value
   });
-  $("btnCheckoutPOS").disabled = false;
+
+  btn.disabled = false;
+  btn.textContent = prevText;
 
   if (res.ok) {
-    showToast(`Venta cobrada (${res.id_venta}) · Stock actualizado`);
+    showToast(`Venta cobrada (${res.id_venta || "OK"}) · Stock actualizado`);
     state.ticket = [];
     $("saleClient").value = "";
     $("cashReceived").value = "";
     await syncFromSheets();
+  } else if (res.error) {
+    showToast(`Error al cobrar: ${res.error}`);
   }
 });
 
@@ -254,6 +283,7 @@ function renderPendingOrders() {
       let items = [];
       try { items = JSON.parse(order.items_json || "[]"); } catch (_) {}
 
+      btn.disabled = true;
       const res = await postToSheets({
         action: "cobrar_pendiente",
         id_venta: idVenta,
@@ -261,10 +291,13 @@ function renderPendingOrders() {
         metodo_pago: $(`pay-${idVenta}`).value,
         items
       });
+      btn.disabled = false;
 
       if (res.ok) {
         showToast("Pedido cobrado e inventario descontado.");
         await syncFromSheets();
+      } else if (res.error) {
+        showToast(`Error al cobrar pedido: ${res.error}`);
       }
     });
   });
@@ -312,14 +345,25 @@ function renderTurno() {
 }
 
 $("btnOpenTurno").addEventListener("click", async () => {
+  const btn = $("btnOpenTurno");
+  const prevText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "ABRIENDO TURNO...";
+
   const res = await postToSheets({
     action: "abrir_turno",
     cajero: $("cashierName").value.trim() || "Caja Principal",
     fondo_inicial: Number($("openingFund").value || 0)
   });
+
+  btn.disabled = false;
+  btn.textContent = prevText;
+
   if (res.ok) {
     showToast("Turno abierto correctamente.");
     await syncFromSheets();
+  } else if (res.error) {
+    showToast(`No se pudo abrir: ${res.error}`);
   }
 });
 
@@ -341,6 +385,8 @@ $("btnAddMov").addEventListener("click", async () => {
     $("movAmount").value = "";
     showToast("Movimiento guardado.");
     await syncFromSheets();
+  } else if (res.error) {
+    showToast(`Error al guardar: ${res.error}`);
   }
 });
 
@@ -371,6 +417,8 @@ $("btnCloseTurno").addEventListener("click", async () => {
     );
     $("countedCash").value = "";
     await syncFromSheets();
+  } else if (res.error) {
+    showToast(`Error al cerrar turno: ${res.error}`);
   }
 });
 
