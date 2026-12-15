@@ -430,5 +430,65 @@ function renderAll() {
   renderPendingOrders();
   renderTurno();
 }
+function openManualOrderModal() {
+  const sel = $("manProdSelect");
+  sel.innerHTML = state.productos
+    .map((p) => `<option value="${p.id}">${p.nombre} — ${money(p.precio)}</option>`)
+    .join("");
+  $("manCliente").value = "";
+  $("manCant").value = "1";
+  $("manTotalOverride").value = "";
+  $("manualOrderModal").style.display = "grid";
+}
 
+function closeManualOrderModal() {
+  $("manualOrderModal").style.display = "none";
+}
+
+$("btnNewManualOrder").addEventListener("click", openManualOrderModal);
+$("btnCancelManualOrder").addEventListener("click", closeManualOrderModal);
+
+$("manualOrderModal").addEventListener("click", (e) => {
+  if (e.target === $("manualOrderModal")) closeManualOrderModal();
+});
+
+$("btnSaveManualOrder").addEventListener("click", async () => {
+  const prodId = $("manProdSelect").value;
+  const qty = Math.max(1, Number($("manCant").value || 1));
+  const prod = state.productos.find((p) => String(p.id) === String(prodId));
+  if (!prod) return showToast("Selecciona un producto válido.");
+
+  const customTotal = Number($("manTotalOverride").value || 0);
+  const total = customTotal > 0 ? customTotal : Number(prod.precio || 0) * qty;
+  const cliente = $("manCliente").value.trim() || "Pedido Manual WA";
+
+  const btn = $("btnSaveManualOrder");
+  const prevText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "GUARDANDO...";
+
+  const res = await postToSheets({
+    action: "registrar_pedido_web",
+    cliente,
+    items: [{
+      id: prod.id,
+      nombre: prod.nombre,
+      precio: Number(prod.precio || 0),
+      qty
+    }],
+    resumen: `${qty}x ${prod.nombre}`,
+    total
+  });
+
+  btn.disabled = false;
+  btn.textContent = prevText;
+
+  if (res.ok) {
+    closeManualOrderModal();
+    showToast("Pedido manual agregado a pendientes.");
+    await syncFromSheets();
+  } else if (res.error) {
+    showToast(`No se pudo guardar: ${res.error}`);
+  }
+});
 syncFromSheets();
