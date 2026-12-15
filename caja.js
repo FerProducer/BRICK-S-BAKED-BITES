@@ -1,5 +1,5 @@
-const APPS_SCRIPT_URL = "PEGA_AQUI_TU_URL_DE_GOOGLE_APPS_SCRIPT";
-const POS_PIN = "2026"; // Cambia este PIN por el que prefieras
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw0U-Vg8JfuaI68a125Zop3eieiu_iUiJUSX7bqQKwbw9D9xEcMrrya3JqjpuSwaMat/exec";
+const POS_PIN = "2806"; // Cambia este PIN por el que prefieras
 
 // Respaldo local en caso de que aún no conectes Sheets o falle la red
 const FALLBACK_PRODUCTS = [
