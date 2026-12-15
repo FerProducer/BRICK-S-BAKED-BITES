@@ -180,6 +180,33 @@
     </section>
   </main>
 
+  <!-- MODAL PARA PEDIDO MANUAL -->
+  <div class="modal-backdrop" id="manualOrderModal" style="display:none;">
+    <div class="card-box modal-box">
+      <h2>REGISTRAR PEDIDO MANUAL</h2>
+      <div class="field-group">
+        <label for="manCliente">CLIENTE / REFERENCIA</label>
+        <input type="text" id="manCliente" placeholder="Ej. WhatsApp · Ana López">
+      </div>
+      <div class="field-group">
+        <label for="manProdSelect">PRODUCTO</label>
+        <select id="manProdSelect"></select>
+      </div>
+      <div class="field-group">
+        <label for="manCant">CANTIDAD</label>
+        <input type="number" id="manCant" min="1" step="1" value="1">
+      </div>
+      <div class="field-group">
+        <label for="manTotalOverride">TOTAL ($ MXN — OPCIONAL, SE CALCULA SOLO)</label>
+        <input type="number" id="manTotalOverride" min="0" step="1" placeholder="Déjalo vacío para calcular automático">
+      </div>
+      <div class="order-card-actions">
+        <button class="btn btn-yellow" id="btnSaveManualOrder">GUARDAR PEDIDO PENDIENTE</button>
+        <button class="btn btn-outline" id="btnCancelManualOrder">CANCELAR</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="posToast"></div>
   <script src="caja.js"></script>
 </body>
