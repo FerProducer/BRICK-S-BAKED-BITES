@@ -30,6 +30,33 @@ overlay.addEventListener("click",e=>{if(e.target===overlay)closeCart()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCart()});
 items.addEventListener("click",e=>{const b=e.target.closest("[data-change]");if(!b)return;const id=b.dataset.id;cart[id]=(cart[id]||0)+Number(b.dataset.change);if(cart[id]<=0)delete cart[id];renderCart()});
 $("#checkout").addEventListener("click",()=>{
+
+if (APPS_SCRIPT_URL.startsWith("http")) {
+    const payload = {
+      action: "registrar_pedido_web",
+      cliente: notes ? `Web (${notes})` : "Cliente Web",
+      items: entries.map(([id, q]) => ({
+        id,
+        nombre: PRODUCTS[id].name,
+        precio: PRODUCTS[id].price,
+        qty: q
+      })),
+      resumen: entries.map(([id, q]) => `${q}x ${PRODUCTS[id].name}`).join(", "),
+      total: sum
+    };
+    try {
+      fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(payload)
+      });
+    } catch (_) {}
+  }
+  
   const entries=Object.entries(cart).filter(([,q])=>q>0);
   if(!entries.length){showToast("Agrega al menos un producto a tu caja");return}
   const lines=entries.map(([id,q])=>`• ${PRODUCTS[id].name} x${q} — ${money(PRODUCTS[id].price*q)}`);
