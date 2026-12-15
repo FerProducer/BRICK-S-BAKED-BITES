@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#542e0c">
+  <title>INVENTARIO | BRICK’S BAKED BITES</title>
+  <link rel="icon" href="assets/logo-bricks.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="inventario.css">
+</head>
+<body>
+
+  <header class="inv-header">
+    <div class="inv-brand">
+      <img src="assets/logo-bricks.webp" alt="BRICK'S BAKED BITES">
+      <div>
+        <strong>BRICK’S <small>INVENTARIO</small></strong>
+        <span id="invSyncText" class="inv-status">Listo</span>
+      </div>
+    </div>
+
+    <nav class="inv-tabs">
+      <button class="inv-tab active" data-tab="produccion">1. LOTE Y PRODUCCIÓN</button>
+      <button class="inv-tab" data-tab="stock">2. CAJAS / MASA B2B</button>
+      <button class="inv-tab" data-tab="insumos">3. INSUMOS Y EMPAQUES</button>
+      <button class="inv-tab" data-tab="historial">4. KARDEX</button>
+    </nav>
+
+    <div class="inv-actions">
+      <button class="btn btn-outline" id="btnRefreshInv">↻ ACTUALIZAR</button>
+      <a class="btn btn-outline" href="caja.html">CAJA POS ↗</a>
+      <a class="btn btn-outline" href="index.html">MENÚ ↗</a>
+    </div>
+  </header>
+
+  <main class="inv-main">
+    <!-- ALERTAS DE REORDEN -->
+    <section class="alerts-bar" id="alertsBar" style="display:none;"></section>
+
+    <!-- TAB 1: PRODUCCIÓN POR LOTE (DESCUENTA INSUMOS/EMPAQUES Y SUMA PRODUCTO/MASA) -->
+    <section class="inv-panel active" id="panel-produccion">
+      <div class="inv-grid-2">
+        <div class="card">
+          <h2>REGISTRAR PRODUCCIÓN POR LOTE</h2>
+          <p class="muted">Suma producto terminado o masa B2B y descuenta automáticamente materias primas y empaques según la pestaña <strong>Recetas</strong>.</p>
+
+          <div class="field">
+            <label for="prodSalida">PRODUCTO / MASA A PRODUCIR</label>
+            <select id="prodSalida"></select>
+          </div>
+
+          <div class="field">
+            <label for="prodLotes">NÚMERO DE LOTES</label>
+            <input type="number" id="prodLotes" min="0.25" step="0.25" value="1">
+          </div>
+
+          <div class="field">
+            <label for="prodUnidadesOverride">UNIDADES / KG RESULTANTES (OPCIONAL, USA RENDIMIENTO DE RECETA SI SE DEJA VACÍO)</label>
+            <input type="number" id="prodUnidadesOverride" min="0" step="0.1" placeholder="Ej. 20 cajas o 3.5 kg">
+          </div>
+
+          <div class="field">
+            <label for="prodNota">NOTA DE LOTE / HORNO</label>
+            <input type="text" id="prodNota" placeholder="Ej. Horno mañana · masa 3.5 kg">
+          </div>
+
+          <button class="btn btn-yellow full" id="btnRegistrarLote">REGISTRAR LOTE Y DESCONTAR INSUMOS ↗</button>
+        </div>
+
+        <div class="card">
+          <h2>INSUMOS QUE SE DESCONTARÁN EN ESTE LOTE</h2>
+          <div id="recipePreview" class="recipe-list">
+            <p class="muted">Selecciona un producto con receta configurada para ver el descuento estimado.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STOCK DE PRODUCTOS TERMINADOS Y MASA B2B -->
+    <section class="inv-panel" id="panel-stock">
+      <div class="inv-grid-2">
+        <div class="card">
+          <h2>STOCK ACTUAL (CAJAS Y MASA B2B)</h2>
+          <div id="finishedStockList" class="table-wrap"></div>
+        </div>
+
+        <div class="card">
+          <h2>SALIDA / MERMA / AJUSTE DE PRODUCTO</h2>
+          <div class="field">
+            <label for="outProdSelect">PRODUCTO</label>
+            <select id="outProdSelect"></select>
+          </div>
+          <div class="field">
+            <label for="outProdTipo">TIPO DE MOVIMIENTO</label>
+            <select id="outProdTipo">
+              <option value="SALIDA_VENTA">Salida por venta / pedido</option>
+              <option value="MERMA">Merma / galleta rota / muestra</option>
+              <option value="AJUSTE_ENTRADA">Ajuste de entrada</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="outProdCant">CANTIDAD</label>
+            <input type="number" id="outProdCant" min="0.1" step="0.1" placeholder="Ej. 1 o 3.5">
+          </div>
+          <div class="field">
+            <label for="outProdDetalle">MOTIVO / CLIENTE</label>
+            <input type="text" id="outProdDetalle" placeholder="Ej. Pedido cafetería, muestra...">
+          </div>
+          <button class="btn btn-dark full" id="btnSaveProdMov">APLICAR MOVIMIENTO</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INSUMOS Y EMPAQUES -->
+    <section class="inv-panel" id="panel-insumos">
+      <div class="inv-grid-2">
+        <div class="card">
+          <h2>MATERIA PRIMA Y EMPAQUES</h2>
+          <div id="insumosTable" class="table-wrap"></div>
+        </div>
+
+        <div class="card">
+          <h2>COMPRA / ENTRADA / MERMA DE INSUMO</h2>
+          <div class="field">
+            <label for="insSelect">INSUMO O EMPAQUE</label>
+            <select id="insSelect"></select>
+          </div>
+          <div class="field">
+            <label for="insTipo">TIPO</label>
+            <select id="insTipo">
+              <option value="ENTRADA_INSUMO">Entrada / Compra</option>
+              <option value="SALIDA_INSUMO">Salida / Merma / Consumo extra</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="insCant">CANTIDAD (EN UNIDAD BASE)</label>
+            <input type="number" id="insCant" min="0.01" step="0.01" placeholder="Ej. 500 o 25">
+          </div>
+          <div class="field">
+            <label for="insDetalle">PROVEEDOR / OBSERVACIÓN</label>
+            <input type="text" id="insDetalle" placeholder="Ej. Cajas bisagra, chispas, mantequilla...">
+          </div>
+          <button class="btn btn-yellow full" id="btnSaveInsMov">GUARDAR MOVIMIENTO DE INSUMO</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: HISTORIAL / KARDEX -->
+    <section class="inv-panel" id="panel-historial">
+      <div class="card">
+        <h2>HISTORIAL RECIENTE DE MOVIMIENTOS</h2>
+        <div id="kardexList" class="table-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="invToast"></div>
+  <script src="inventario.js"></script>
+</body>
+</html>
