@@ -29,39 +29,17 @@ $("#openCart").addEventListener("click",openCart);$("#closeCart").addEventListen
 overlay.addEventListener("click",e=>{if(e.target===overlay)closeCart()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCart()});
 items.addEventListener("click",e=>{const b=e.target.closest("[data-change]");if(!b)return;const id=b.dataset.id;cart[id]=(cart[id]||0)+Number(b.dataset.change);if(cart[id]<=0)delete cart[id];renderCart()});
-$("#checkout").addEventListener("click",()=>{
 
-if (APPS_SCRIPT_URL.startsWith("http")) {
-    const payload = {
-      action: "registrar_pedido_web",
-      cliente: notes ? `Web (${notes})` : "Cliente Web",
-      items: entries.map(([id, q]) => ({
-        id,
-        nombre: PRODUCTS[id].name,
-        precio: PRODUCTS[id].price,
-        qty: q
-      })),
-      resumen: entries.map(([id, q]) => `${q}x ${PRODUCTS[id].name}`).join(", "),
-      total: sum
-    };
-    try {
-      fetch(APPS_SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        keepalive: true,
-        headers: {
-          "Content-Type": "text/plain;charset=utf-8"
-        },
-        body: JSON.stringify(payload)
-      });
-    } catch (_) {}
+$("#checkout").addEventListener("click", () => {
+  const entries = Object.entries(cart).filter(([, q]) => q > 0);
+  if (!entries.length) {
+    showToast("Agrega al menos un producto a tu caja");
+    return;
   }
-  
-  const entries=Object.entries(cart).filter(([,q])=>q>0);
-  if(!entries.length){showToast("Agrega al menos un producto a tu caja");return}
-  const lines=entries.map(([id,q])=>`• ${PRODUCTS[id].name} x${q} — ${money(PRODUCTS[id].price*q)}`);
-  const sum=entries.reduce((s,[id,q])=>s+PRODUCTS[id].price*q,0);
-  const notes=$("#orderNotes").value.trim();
+
+  const lines = entries.map(([id, q]) => `• ${PRODUCTS[id].name} x${q} — ${money(PRODUCTS[id].price * q)}`);
+  const sum = entries.reduce((s, [id, q]) => s + PRODUCTS[id].price * q, 0);
+  const notes = $("#orderNotes").value.trim();
 
   if (APPS_SCRIPT_URL.startsWith("http")) {
     const payload = {
@@ -76,16 +54,24 @@ if (APPS_SCRIPT_URL.startsWith("http")) {
       resumen: entries.map(([id, q]) => `${q}x ${PRODUCTS[id].name}`).join(", "),
       total: sum
     };
-    fetch(APPS_SCRIPT_URL, {
-      method: "POST",
-      mode: "no-cors",
-      body: JSON.stringify(payload)
-    }).catch(() => {});
+
+    try {
+      fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(payload)
+      });
+    } catch (_) {}
   }
 
-  const message=`¡Hola, BRICK’S BAKED BITES! Quiero hacer este pedido:\n\n${lines.join("\n")}\n\nSubtotal estimado: ${money(sum)}${notes?`\n\nNotas: ${notes}`:""}\n\n¿Me confirman disponibilidad, total final y opciones de entrega/pago?`;
-  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,"_blank","noopener");
+  const message = `¡Hola, BRICK’S BAKED BITES! Quiero hacer este pedido:\n\n${lines.join("\n")}\n\nSubtotal estimado: ${money(sum)}${notes ? `\n\nNotas: ${notes}` : ""}\n\n¿Me confirman disponibilidad, total final y opciones de entrega/pago?`;
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
 });
+
 $$(".filter").forEach(btn=>btn.addEventListener("click",()=>{$$(".filter").forEach(b=>b.classList.remove("active"));btn.classList.add("active");const f=btn.dataset.filter;$$(".product-card").forEach(card=>card.hidden=!(f==="all"||card.dataset.category===f))}));
 const toggle=$(".menu-toggle"),nav=$(".nav");toggle.addEventListener("click",()=>{const open=nav.classList.toggle("open");toggle.setAttribute("aria-expanded",String(open))});$$(".nav a").forEach(a=>a.addEventListener("click",()=>nav.classList.remove("open")));
 $("#year").textContent=new Date().getFullYear();renderCart();
