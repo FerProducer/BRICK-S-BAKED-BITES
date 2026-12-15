@@ -1,4 +1,6 @@
 const WHATSAPP_NUMBER = "5216392331644";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw0U-Vg8JfuaI68a125Zop3eieiu_iUiJUSX7bqQKwbw9D9xEcMrrya3JqjpuSwaMat/exec";
+
 // Actualiza nombres y precios aquí antes de publicar. Precios iniciales de demostración.
 const PRODUCTS = {
   chip: {name:"Chocolate Chip", price:35},
@@ -33,6 +35,27 @@ $("#checkout").addEventListener("click",()=>{
   const lines=entries.map(([id,q])=>`• ${PRODUCTS[id].name} x${q} — ${money(PRODUCTS[id].price*q)}`);
   const sum=entries.reduce((s,[id,q])=>s+PRODUCTS[id].price*q,0);
   const notes=$("#orderNotes").value.trim();
+
+  if (APPS_SCRIPT_URL.startsWith("http")) {
+    const payload = {
+      action: "registrar_pedido_web",
+      cliente: notes ? `Web (${notes})` : "Cliente Web",
+      items: entries.map(([id, q]) => ({
+        id,
+        nombre: PRODUCTS[id].name,
+        precio: PRODUCTS[id].price,
+        qty: q
+      })),
+      resumen: entries.map(([id, q]) => `${q}x ${PRODUCTS[id].name}`).join(", "),
+      total: sum
+    };
+    fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  }
+
   const message=`¡Hola, BRICK’S BAKED BITES! Quiero hacer este pedido:\n\n${lines.join("\n")}\n\nSubtotal estimado: ${money(sum)}${notes?`\n\nNotas: ${notes}`:""}\n\n¿Me confirman disponibilidad, total final y opciones de entrega/pago?`;
   window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,"_blank","noopener");
 });
