@@ -1,4 +1,4 @@
-const WHATSAPP_NUMBER = "5216392331644";
+const WHATSAPP_NUMBER = "5216391342577";
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw0U-Vg8JfuaI68a125Zop3eieiu_iUiJUSX7bqQKwbw9D9xEcMrrya3JqjpuSwaMat/exec";
 
 // Actualiza nombres y precios aquí antes de publicar. Precios iniciales de demostración.
