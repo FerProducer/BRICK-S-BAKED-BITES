@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brick's Baked Bites | Rendimiento y Utilidad B2B</title>
+  <style>
+    :root {
+      --espresso: #542E0C;
+      --espresso-dark: #361C06;
+      --yellow: #F8F32B;
+      --caramel: #C49C65;
+      --cream: #E1D4C7;
+      --paper: #F7F2EB;
+      --white: #FFFFFF;
+      --text: #2A190B;
+      --muted: #6E543C;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--paper);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .brand-header {
+      background: var(--espresso);
+      color: var(--cream);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 5px solid var(--yellow);
+    }
+
+    .brand-title {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: var(--yellow);
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 0.9rem;
+      color: var(--cream);
+      opacity: 0.92;
+      margin-top: 4px;
+    }
+
+    .controls {
+      margin: 20px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--cream);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--espresso);
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--espresso);
+      color: var(--yellow);
+    }
+
+    .action-btn {
+      border: 2px solid var(--espresso);
+      background: var(--yellow);
+      color: var(--espresso-dark);
+      font-weight: 800;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .banner {
+      background: var(--cream);
+      border-left: 5px solid var(--caramel);
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      background: var(--white);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: 0 6px 20px rgba(84, 46, 12, 0.08);
+      border: 1px solid rgba(84, 46, 12, 0.14);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 0.94rem;
+    }
+
+    thead th {
+      background: var(--espresso);
+      color: var(--white);
+      padding: 12px 10px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    tbody td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #EDE3D7;
+      text-align: center;
+    }
+
+    tbody tr.recommended {
+      background: rgba(248, 243, 43, 0.22);
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 4px;
+      background: var(--yellow);
+      color: var(--espresso-dark);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .gallery {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 14px;
+      border: 1px solid rgba(84, 46, 12, 0.14);
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      color: var(--espresso);
+      margin-bottom: 10px;
+    }
+
+    .card img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+    }
+
+    @media print {
+      .controls, .gallery { display: none; }
+      body { background: #fff; padding: 0; }
+      .table-wrap { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="brand-header">
+      <div>
+        <h1 class="brand-title">Brick's Baked Bites</h1>
+        <p class="brand-sub">Proveeduría B2B · Rendimiento y Utilidad para Cafeterías · Delicias y Meoqui</p>
+      </div>
+      <div class="brand-sub">Masa cruda artesanal con chispas de chocolate</div>
+    </header>
+
+    <div class="controls">
+      <div class="segmented" role="tablist" aria-label="Seleccionar tarifa por kilogramo">
+        <button class="tab-btn" role="tab" id="tab-415" aria-selected="true" data-rate="415">
+          Tarifa $415 MXN / kg
+        </button>
+        <button class="tab-btn" role="tab" id="tab-390" aria-selected="false" data-rate="390">
+          Tarifa $390 MXN / kg
+        </button>
+      </div>
+      <button class="action-btn" type="button" onclick="window.print()">
+        Imprimir / Guardar PDF
+      </button>
+    </div>
+
+    <p class="banner" id="break-even-banner"></p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Gramaje</th>
+            <th>Piezas / kg</th>
+            <th>Costo / pza</th>
+            <th>Venta sugerida</th>
+            <th>Ganancia / pza</th>
+            <th>Margen</th>
+            <th>Ingreso / kg</th>
+            <th>Ganancia / kg</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+
+    <section class="gallery" aria-label="Gráficas originales de referencia">
+      <article class="card">
+        <h3>Gráfica Base $415 MXN / kg</h3>
+        <img src="assets/tabla-415.jpg" alt="Tabla de rendimiento y utilidad para cafeterías base 415 pesos por kilogramo" loading="lazy" />
+      </article>
+      <article class="card">
+        <h3>Gráfica Volumen $390 MXN / kg</h3>
+        <img src="assets/tabla-390.jpg" alt="Tabla de rendimiento y utilidad para cafeterías base 390 pesos por kilogramo" loading="lazy" />
+      </article>
+    </section>
+  </div>
+
+  <script>
+    const PRICING = {
+      415: {
+        banner: "Base $415 MXN/kg: con 10 galletas de 50 g vendidas ($40–$45 c/u) recuperas la inversión del kilo; las 10 restantes son ganancia bruta.",
+        rows: [
+          { size: "30 g (Chica)", pcs: "33 pzas", cost: "$12.58", price: "$28.00 – $32.00", profitPc: "$15.42 – $19.42", margin: "55% – 61%", revKg: "$924 – $1,056", profitKg: "$509 – $641", rec: false },
+          { size: "50 g (Mediana)", pcs: "20 pzas", cost: "$20.75", price: "$40.00 – $45.00", profitPc: "$19.25 – $24.25", margin: "48% – 54%", revKg: "$800 – $900", profitKg: "$385 – $485", rec: true },
+          { size: "80 g (Grande)", pcs: "12.5 pzas", cost: "$33.20", price: "$55.00 – $65.00", profitPc: "$21.80 – $31.80", margin: "40% – 49%", revKg: "$687 – $812", profitKg: "$272 – $397", rec: false },
+          { size: "100 g (Chunky)", pcs: "10 pzas", cost: "$41.50", price: "$70.00 – $85.00", profitPc: "$28.50 – $43.50", margin: "41% – 51%", revKg: "$700 – $850", profitKg: "$285 – $435", rec: false }
+        ]
+      },
+      390: {
+        banner: "Base $390 MXN/kg: con 10 galletas de 50 g vendidas recuperas el kilo y elevas tu margen hasta 51%–57% ($410–$510 de utilidad por kg).",
+        rows: [
+          { size: "30 g (Chica)", pcs: "33 pzas", cost: "$11.82", price: "$28.00 – $32.00", profitPc: "$16.18 – $20.18", margin: "58% – 63%", revKg: "$924 – $1,056", profitKg: "$534 – $666", rec: false },
+          { size: "50 g (Mediana)", pcs: "20 pzas", cost: "$19.50", price: "$40.00 – $45.00", profitPc: "$20.50 – $25.50", margin: "51% – 57%", revKg: "$800 – $900", profitKg: "$410 – $510", rec: true },
+          { size: "80 g (Grande)", pcs: "12.5 pzas", cost: "$31.20", price: "$55.00 – $65.00", profitPc: "$23.80 – $33.80", margin: "43% – 52%", revKg: "$687 – $812", profitKg: "$297 – $422", rec: false },
+          { size: "100 g (Chunky)", pcs: "10 pzas", cost: "$39.00", price: "$70.00 – $85.00", profitPc: "$31.00 – $46.00", margin: "44% – 54%", revKg: "$700 – $850", profitKg: "$310 – $460", rec: false }
+        ]
+      }
+    };
+
+    const tbody = document.getElementById("table-body");
+    const banner = document.getElementById("break-even-banner");
+    const tabs = document.querySelectorAll(".tab-btn");
+
+    function renderRate(rate) {
+      const data = PRICING[rate];
+      banner.textContent = data.banner;
+      tbody.innerHTML = data.rows.map((r) => `
+        <tr class="${r.rec ? "recommended" : ""}">
+          <td>${r.size}${r.rec ? '<br><span class="badge">Más vendida</span>' : ""}</td>
+          <td>${r.pcs}</td>
+          <td>${r.cost}</td>
+          <td>${r.price}</td>
+          <td>${r.profitPc}</td>
+          <td>${r.margin}</td>
+          <td>${r.revKg}</td>
+          <td>${r.profitKg}</td>
+        </tr>
+      `).join("");
+
+      tabs.forEach((btn) => {
+        btn.setAttribute("aria-selected", btn.dataset.rate === String(rate));
+      });
+    }
+
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => renderRate(btn.dataset.rate));
+    });
+
+    renderRate(415);
+  </script>
+</body>
+</html>
