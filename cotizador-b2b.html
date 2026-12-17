@@ -30,14 +30,70 @@
       --radius: 12px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--paper);
       color: var(--text);
       line-height: 1.45;
-      padding: 24px 16px 56px;
+      padding: 0 16px 56px;
+    }
+
+    .topbar {
+      background: var(--espresso-dark);
+      color: var(--cream);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2px solid var(--caramel);
+      margin-bottom: 18px;
+    }
+
+    .topbar-brand {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--yellow);
+      text-transform: uppercase;
+    }
+
+    .topbar-brand span {
+      color: var(--cream);
+      font-weight: 500;
+      text-transform: none;
+      margin-left: 6px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      color: var(--cream);
+      border: 1px solid rgba(225, 212, 199, 0.35);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    .nav-links a.active {
+      background: var(--yellow);
+      color: var(--espresso-dark);
+      border-color: var(--yellow);
     }
 
     .container {
@@ -71,6 +127,48 @@
       color: var(--cream);
       opacity: 0.92;
       margin-top: 4px;
+    }
+
+    .cliente-contexto {
+      display: none;
+      margin-top: 16px;
+      background: var(--white);
+      border: 2px solid var(--espresso);
+      border-left: 6px solid var(--yellow);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .cliente-contexto.visible {
+      display: flex;
+    }
+
+    .cliente-contexto strong {
+      color: var(--espresso);
+      font-size: 1rem;
+    }
+
+    .cliente-contexto small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
+
+    .wa-link {
+      display: inline-block;
+      text-decoration: none;
+      background: #D9F99D;
+      color: var(--espresso-dark);
+      border: 2px solid var(--espresso);
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 7px 14px;
+      border-radius: 8px;
     }
 
     .controls {
@@ -246,12 +344,15 @@
       border-radius: 8px;
       display: block;
     }
-@media print {
+
+    @media print {
       @page {
         size: letter;
         margin: 10mm;
       }
 
+      .topbar,
+      .cliente-contexto,
       .controls,
       .gallery {
         display: none !important;
@@ -261,7 +362,7 @@
         display: block !important;
       }
 
-      * {
+      *, *::before, *::after {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -367,24 +468,35 @@
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      BRICK'S BAKED BITES <span>| Cotizador B2B / Mayoreo</span>
+    </div>
+    <nav class="nav-links">
+      <a href="clientes.html">Clientes</a>
+      <a href="cotizador.html" class="active">Cotizador</a>
+    </nav>
+  </header>
+
   <div class="container">
-    <header class="brand-header">
+    <section class="brand-header">
       <div>
         <h1 class="brand-title">Brick's Baked Bites</h1>
         <p class="brand-sub">Proveeduría B2B · Rendimiento y Utilidad para Cafeterías · Delicias y Meoqui</p>
       </div>
       <div class="brand-sub">Masa cruda artesanal con chispas de chocolate</div>
-      <header class="topbar">
-  <div class="brand">
-    <h1>BRICK'S BAKED BITES</h1>
-    <span>Cotizador B2B / Mayoreo</span>
-  </div>
-  <nav class="nav-links">
-    <a href="clientes.html">Clientes</a>
-    <a href="cotizador.html" class="active">Cotizador</a>
-  </nav>
-</header>
-    </header>
+    </section>
+
+    <!-- CONTEXTO DEL CLIENTE ENVIADO DESDE CLIENTES.HTML -->
+    <div class="cliente-contexto" id="clienteContexto">
+      <div>
+        <strong id="ctxNegocio">Cliente seleccionado</strong>
+        <small id="ctxDetalle"></small>
+      </div>
+      <a href="#" id="ctxWhatsapp" target="_blank" rel="noopener" class="wa-link" style="display:none;">
+        Enviar cotización por WhatsApp
+      </a>
+    </div>
 
     <div class="controls">
       <div class="nav-group">
@@ -642,6 +754,34 @@
     sectionTabs.forEach((tab) => {
       tab.addEventListener("click", () => switchSection(tab.dataset.panel));
     });
+
+    // Leer parámetros enviados desde clientes.html
+    const params = new URLSearchParams(window.location.search);
+    const negocio = (params.get("negocio") || "").trim();
+    const encargado = (params.get("encargado") || "").trim();
+    const wa = (params.get("wa") || "").replace(/\D/g, "");
+    const tipo = (params.get("tipo") || "").trim();
+
+    if (negocio || encargado || wa || tipo) {
+      const ctxBox = document.getElementById("clienteContexto");
+      const ctxNegocio = document.getElementById("ctxNegocio");
+      const ctxDetalle = document.getElementById("ctxDetalle");
+      const ctxWhatsapp = document.getElementById("ctxWhatsapp");
+
+      ctxBox.classList.add("visible");
+      ctxNegocio.textContent = negocio || "Cliente sin nombre";
+      ctxDetalle.textContent = [
+        tipo ? `Perfil: ${tipo}` : "",
+        encargado ? `Encargado: ${encargado}` : "",
+        wa ? `Tel: ${wa}` : ""
+      ].filter(Boolean).join(" · ");
+
+      if (wa) {
+        const msg = `Hola ${encargado || negocio}, te comparto la tabla de rendimiento y utilidad de masa cruda de Brick's Baked Bites.`;
+        ctxWhatsapp.href = `https://wa.me/52${wa}?text=${encodeURIComponent(msg)}`;
+        ctxWhatsapp.style.display = "inline-block";
+      }
+    }
 
     renderRate(415);
   </script>
