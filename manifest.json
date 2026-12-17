@@ -1,23 +1,22 @@
 {
-  "name": "BRICK’S BAKED BITES",
-  "short_name": "Brick’s Bites",
-  "description": "Galletas con mucho carácter, chocolate real y horneado fresco en Delicias, Chihuahua.",
-  "start_url": "./",
+  "name": "Brick's Baked Bites | Operación",
+  "short_name": "Brick's App",
+  "description": "Clientes, rutas, cotizador B2B, caja e inventario de Brick's Baked Bites.",
+  "start_url": "./clientes.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#542e0c",
-  "theme_color": "#542e0c",
-  "lang": "es-MX",
+  "orientation": "portrait",
+  "background_color": "#F7F2EC",
+  "theme_color": "#542E0C",
   "icons": [
     {
-      "src": "assets/LOGO trsnsp.png",
+      "src": "assets/logo-bricks.webp",
       "sizes": "192x192",
       "type": "image/webp",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
-      "src": "assets/LOGO transp.png,
+      "src": "assets/logo-bricks.webp",
       "sizes": "512x512",
       "type": "image/webp",
       "purpose": "any maskable"
