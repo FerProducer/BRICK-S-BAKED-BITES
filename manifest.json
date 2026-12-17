@@ -11,13 +11,13 @@
   "lang": "es-MX",
   "icons": [
     {
-      "src": "assets/logo-bricks.webp",
+      "src": "assets/LOGO trsnsp.png",
       "sizes": "192x192",
       "type": "image/webp",
       "purpose": "any"
     },
     {
-      "src": "assets/logo-bricks.webp",
+      "src": "assets/LOGO transp.png,
       "sizes": "512x512",
       "type": "image/webp",
       "purpose": "any maskable"
