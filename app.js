@@ -3,7 +3,7 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw0U-Vg8JfuaI68
 
 // Actualiza nombres y precios aquí antes de publicar. Precios iniciales de demostración.
 const PRODUCTS = {
-  chip: {name:"Chocolate Chip", price:35},
+  chip: {name:"Brick´s Mega Bite", price:250},
   double: {name:"Double Chocolate", price:40},
   caramel: {name:"Chunky Caramel", price:45},
   box6: {name:"The Bite Box", price:60}
