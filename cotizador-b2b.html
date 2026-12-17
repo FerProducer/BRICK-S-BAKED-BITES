@@ -1,19 +1,21 @@
 <!DOCTYPE html>
 <html lang="es-MX">
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brick's Baked Bites | Rendimiento y Utilidad B2B</title>
+
   <!-- Favicon estándar para navegadores -->
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/logo-bricks.webp" />
-  <link rel="icon" type="image/png" sizes="16x16" href="assets/logo-bricks.webp" />
+  <link rel="icon" type="image/webp" sizes="32x32" href="assets/logo-bricks.webp" />
+  <link rel="icon" type="image/webp" sizes="16x16" href="assets/logo-bricks.webp" />
   <link rel="shortcut icon" href="assets/logo-bricks.webp" />
 
   <!-- Ícono al guardar en pantalla de inicio (iPhone / iPad) -->
   <link rel="apple-touch-icon" sizes="180x180" href="assets/logo-bricks.webp" />
 
-  <!-- Color de la barra superior en navegadores móviles (café espresso de tu marca) -->
+  <!-- Color de la barra superior en navegadores móviles -->
   <meta name="theme-color" content="#542E0C" />
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Brick's Baked Bites | Rendimiento y Utilidad B2B</title>
+
   <style>
     :root {
       --espresso: #542E0C;
@@ -35,11 +37,11 @@
       background: var(--paper);
       color: var(--text);
       line-height: 1.45;
-      padding: 24px 16px 48px;
+      padding: 24px 16px 56px;
     }
 
     .container {
-      max-width: 1040px;
+      max-width: 1080px;
       margin: 0 auto;
     }
 
@@ -75,9 +77,16 @@
       margin: 20px 0;
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       align-items: center;
       justify-content: space-between;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
     }
 
     .segmented {
@@ -93,6 +102,7 @@
       background: transparent;
       color: var(--espresso);
       font-weight: 700;
+      font-size: 0.9rem;
       padding: 10px 16px;
       border-radius: 8px;
       cursor: pointer;
@@ -109,6 +119,7 @@
       background: var(--yellow);
       color: var(--espresso-dark);
       font-weight: 800;
+      font-size: 0.9rem;
       padding: 9px 16px;
       border-radius: 10px;
       cursor: pointer;
@@ -123,12 +134,23 @@
       font-weight: 600;
     }
 
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--espresso);
+      margin: 24px 0 12px;
+    }
+
     .table-wrap {
       background: var(--white);
       border-radius: var(--radius);
       overflow-x: auto;
       box-shadow: 0 6px 20px rgba(84, 46, 12, 0.08);
       border: 1px solid rgba(84, 46, 12, 0.14);
+      margin-bottom: 18px;
     }
 
     table {
@@ -150,7 +172,10 @@
       padding: 12px 10px;
       border-bottom: 1px solid #EDE3D7;
       text-align: center;
+      vertical-align: middle;
     }
+
+    tbody td.left { text-align: left; }
 
     tbody tr.recommended {
       background: rgba(248, 243, 43, 0.22);
@@ -167,6 +192,32 @@
       padding: 2px 8px;
       border-radius: 999px;
       text-transform: uppercase;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .rule-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1px solid rgba(84, 46, 12, 0.14);
+      border-top: 4px solid var(--caramel);
+    }
+
+    .rule-card h3 {
+      font-size: 0.98rem;
+      color: var(--espresso);
+      margin-bottom: 6px;
+    }
+
+    .rule-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
     }
 
     .gallery {
@@ -198,8 +249,9 @@
 
     @media print {
       .controls, .gallery { display: none; }
+      .panel { display: block !important; }
       body { background: #fff; padding: 0; }
-      .table-wrap { box-shadow: none; }
+      .table-wrap, .rule-card { box-shadow: none; break-inside: avoid; }
     }
   </style>
 </head>
@@ -214,39 +266,180 @@
     </header>
 
     <div class="controls">
-      <div class="segmented" role="tablist" aria-label="Seleccionar tarifa por kilogramo">
-        <button class="tab-btn" role="tab" id="tab-415" aria-selected="true" data-rate="415">
-          Tarifa $415 MXN / kg
-        </button>
-        <button class="tab-btn" role="tab" id="tab-390" aria-selected="false" data-rate="390">
-          Tarifa $390 MXN / kg
-        </button>
+      <div class="nav-group">
+        <div class="segmented" role="tablist" aria-label="Sección de proveeduría">
+          <button class="tab-btn" role="tab" id="tab-rentabilidad" aria-selected="true" data-panel="panel-rentabilidad">
+            Rendimiento y Utilidad
+          </button>
+          <button class="tab-btn" role="tab" id="tab-produccion" aria-selected="false" data-panel="panel-produccion">
+            Guía de Producción
+          </button>
+        </div>
+
+        <div class="segmented" id="rate-selector" role="group" aria-label="Seleccionar tarifa por kilogramo">
+          <button class="tab-btn" id="rate-415" aria-selected="true" data-rate="415">
+            Tarifa $415 MXN / kg
+          </button>
+          <button class="tab-btn" id="rate-390" aria-selected="false" data-rate="390">
+            Tarifa $390 MXN / kg
+          </button>
+        </div>
       </div>
+
       <button class="action-btn" type="button" onclick="window.print()">
         Imprimir / Guardar PDF
       </button>
     </div>
 
-    <p class="banner" id="break-even-banner"></p>
+    <!-- PANEL 1: RENDIMIENTO Y UTILIDAD -->
+    <section class="panel active" id="panel-rentabilidad" aria-labelledby="tab-rentabilidad">
+      <p class="banner" id="break-even-banner"></p>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Gramaje</th>
-            <th>Piezas / kg</th>
-            <th>Costo / pza</th>
-            <th>Venta sugerida</th>
-            <th>Ganancia / pza</th>
-            <th>Margen</th>
-            <th>Ingreso / kg</th>
-            <th>Ganancia / kg</th>
-          </tr>
-        </thead>
-        <tbody id="table-body"></tbody>
-      </table>
-    </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Gramaje</th>
+              <th>Piezas / kg</th>
+              <th>Costo / pza</th>
+              <th>Venta sugerida</th>
+              <th>Ganancia / pza</th>
+              <th>Margen</th>
+              <th>Ingreso / kg</th>
+              <th>Ganancia / kg</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </section>
 
+    <!-- PANEL 2: GUÍA DE PRODUCCIÓN Y HORNEADO -->
+    <section class="panel" id="panel-produccion" aria-labelledby="tab-produccion">
+      <p class="banner">
+        Nota clave de cocina: si la masa sale directamente del congelador (-18 °C), añade únicamente +2 minutos al tiempo indicado sin alterar la temperatura.
+      </p>
+
+      <h2 class="section-title">1. Horneado por gramaje</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Gramaje</th>
+              <th>Convencional</th>
+              <th>Convección</th>
+              <th>Tiempo</th>
+              <th>Distancia</th>
+              <th>Punto exacto de salida</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="left"><strong>30 g</strong> (Chica)</td>
+              <td>175 °C</td>
+              <td>160 °C</td>
+              <td>9 – 11 min</td>
+              <td>5 cm</td>
+              <td class="left">Bordes dorados firmes, centro aún suave</td>
+            </tr>
+            <tr class="recommended">
+              <td class="left"><strong>50 g</strong> (Estándar)<br><span class="badge">Más vendida</span></td>
+              <td>175 °C</td>
+              <td>160 °C</td>
+              <td>11 – 13 min</td>
+              <td>6 – 7 cm</td>
+              <td class="left">Orilla ligeramente crujiente, centro blando</td>
+            </tr>
+            <tr>
+              <td class="left"><strong>80 g</strong> (Grande)</td>
+              <td>170 °C</td>
+              <td>155 °C</td>
+              <td>13 – 15 min</td>
+              <td>7 – 8 cm</td>
+              <td class="left">Bordes color caramelo, centro ligeramente abombado</td>
+            </tr>
+            <tr>
+              <td class="left"><strong>100 g</strong> (Chunky)</td>
+              <td>170 °C</td>
+              <td>155 °C</td>
+              <td>14 – 17 min</td>
+              <td>8 – 9 cm</td>
+              <td class="left">Orilla marcada y firme, corazón cremoso</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="section-title">2. Manejo, conservación y vida útil</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Etapa</th>
+              <th>Condición</th>
+              <th>Temperatura</th>
+              <th>Tiempo máx.</th>
+              <th>Recomendación clave</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="left"><strong>Refrigeración</strong></td>
+              <td class="left">Bolsa sellada o recipiente hermético</td>
+              <td>2 °C – 4 °C</td>
+              <td>5 a 7 días</td>
+              <td class="left">Ideal para operación diaria; lista para porcionar y hornear</td>
+            </tr>
+            <tr>
+              <td class="left"><strong>Congelación</strong></td>
+              <td class="left">Porcionada en charola o bloque envuelto</td>
+              <td>-18 °C</td>
+              <td>Hasta 3 meses</td>
+              <td class="left">Stock de reserva sin merma ni pérdidas</td>
+            </tr>
+            <tr>
+              <td class="left"><strong>Descongelación</strong></td>
+              <td class="left">En refrigeración (si está en bloque)</td>
+              <td>2 °C – 4 °C</td>
+              <td>8 – 12 horas</td>
+              <td class="left">Noche anterior; nunca en microondas ni a temperatura ambiente prolongada</td>
+            </tr>
+            <tr>
+              <td class="left"><strong>Enfriamiento</strong></td>
+              <td class="left">Sobre la misma charola antes de mover</td>
+              <td>Ambiente</td>
+              <td>8 – 10 min</td>
+              <td class="left">Se terminan de cocer con el calor residual de la charola</td>
+            </tr>
+            <tr>
+              <td class="left"><strong>Exhibición</strong></td>
+              <td class="left">Vitrina cerrada o domo hermético</td>
+              <td>Ambiente fresco</td>
+              <td>2 a 3 días</td>
+              <td class="left">Hornear por tandas (mañana y tarde) para conservar aroma y frescura</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="section-title">3. Reglas de oro para cero errores en barra</h2>
+      <div class="rules-grid">
+        <article class="rule-card">
+          <h3>Papel encerado o Silpat</h3>
+          <p>Evita hornear directo sobre charola metálica sin protección para que la base no se dore en exceso antes de tiempo.</p>
+        </article>
+        <article class="rule-card">
+          <h3>Centro suave al salir</h3>
+          <p>Retira la charola cuando los bordes estén dorados y el centro se sienta blando; al enfriarse toma firmeza sin secarse.</p>
+        </article>
+        <article class="rule-card">
+          <h3>Reposo antes de mover</h3>
+          <p>Deja reposar de 8 a 10 minutos sobre la charola fuera del horno antes de pasar a vitrina para que no se rompan.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- GRÁFICAS ORIGINALES DE REFERENCIA -->
     <section class="gallery" aria-label="Gráficas originales de referencia">
       <article class="card">
         <h3>Gráfica Base $415 MXN / kg</h3>
@@ -255,6 +448,10 @@
       <article class="card">
         <h3>Gráfica Volumen $390 MXN / kg</h3>
         <img src="assets/tabla-390.jpeg" alt="Tabla de rendimiento y utilidad para cafeterías base 390 pesos por kilogramo" loading="lazy" />
+      </article>
+      <article class="card">
+        <h3>Guía de Producción y Horneado</h3>
+        <img src="assets/guia-produccion.jpeg" alt="Guía de producción y horneado para cafeterías de Brick's Baked Bites" loading="lazy" />
       </article>
     </section>
   </div>
@@ -283,7 +480,10 @@
 
     const tbody = document.getElementById("table-body");
     const banner = document.getElementById("break-even-banner");
-    const tabs = document.querySelectorAll(".tab-btn");
+    const rateButtons = document.querySelectorAll("#rate-selector .tab-btn");
+    const sectionTabs = document.querySelectorAll('[role="tab"]');
+    const panels = document.querySelectorAll(".panel");
+    const rateSelector = document.getElementById("rate-selector");
 
     function renderRate(rate) {
       const data = PRICING[rate];
@@ -301,13 +501,25 @@
         </tr>
       `).join("");
 
-      tabs.forEach((btn) => {
-        btn.setAttribute("aria-selected", btn.dataset.rate === String(rate));
+      rateButtons.forEach((btn) => {
+        btn.setAttribute("aria-selected", String(btn.dataset.rate === String(rate)));
       });
     }
 
-    tabs.forEach((btn) => {
+    function switchSection(targetId) {
+      panels.forEach((p) => p.classList.toggle("active", p.id === targetId));
+      sectionTabs.forEach((tab) => {
+        tab.setAttribute("aria-selected", String(tab.dataset.panel === targetId));
+      });
+      rateSelector.style.display = targetId === "panel-rentabilidad" ? "inline-flex" : "none";
+    }
+
+    rateButtons.forEach((btn) => {
       btn.addEventListener("click", () => renderRate(btn.dataset.rate));
+    });
+
+    sectionTabs.forEach((tab) => {
+      tab.addEventListener("click", () => switchSection(tab.dataset.panel));
     });
 
     renderRate(415);
