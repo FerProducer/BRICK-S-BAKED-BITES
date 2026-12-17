@@ -1,4 +1,4 @@
-const API_URL = "URL_DE_TU_SCRIPT";
+const API_URL = "https://script.google.com/macros/s/AKfycbysZTxg0946h0E2L9e4EnSFP-Tw_kYd8jCGsVuvbrdDXGIGj6Q07F84wbKUzAMoiILK/exec";
 let todosLosClientes = [];
 
 function mostrarTab(tab) {
