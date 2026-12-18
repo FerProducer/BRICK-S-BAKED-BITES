@@ -142,7 +142,7 @@
   </div>
 
   <p class="demo-note">
-    * Consulta disponibilidad de sabores y pedidos.
+- Consulta disponibilidad de sabores y pedidos.
   </p>
 
 </section>
@@ -196,6 +196,7 @@
 
   <button
   type="button"
+  id="floatingCart"
   class="floating-cart is-idle"
   aria-label="Abrir carrito de compras, 0 artículos seleccionados"
   data-count="0"
@@ -207,30 +208,85 @@
       <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
     </svg>
   </span>
-  <span class="cart-badge" aria-live="polite">0</span>
+  <span id="floatingCartCount" class="cart-badge" aria-live="polite">0</span>
 </button>
 
   <script>
     (function () {
       const mainBtn = document.getElementById("openCart");
       const mainCount = document.getElementById("cartCount");
-      const floatBtn = document.getElementById("floatingCart");
-      const floatCount = document.getElementById("floatingCartCount");
+      const btn = document.getElementById("floatingCart");
+      const badge = document.getElementById("floatingCartCount");
 
-      if (!mainBtn || !mainCount || !floatBtn || !floatCount) return;
+      if (!btn) return;
 
-      floatBtn.addEventListener("click", () => mainBtn.click());
+      let idleTimer = null;
+      let bumpTimer = null;
+      let lastCount = 0;
+      const IDLE_MS = 1200;
 
-      const syncCount = () => {
-        floatCount.textContent = mainCount.textContent;
+      const showDuringScroll = () => {
+        btn.classList.remove("is-idle");
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          if (!btn.matches(":hover") && document.activeElement !== btn) {
+            btn.classList.add("is-idle");
+          }
+        }, IDLE_MS);
       };
-      syncCount();
 
-      new MutationObserver(syncCount).observe(mainCount, {
-        childList: true,
-        characterData: true,
-        subtree: true
-      });
+      const syncCount = (rawValue) => {
+        const parsed = rawValue !== undefined
+          ? rawValue
+          : (mainCount ? mainCount.textContent : btn.dataset.count);
+        const qty = Math.max(0, parseInt(String(parsed || "0").replace(/\D+/g, ""), 10) || 0);
+        const increased = qty > lastCount;
+        lastCount = qty;
+
+        btn.dataset.count = String(qty);
+        btn.classList.toggle("has-items", qty > 0);
+        btn.setAttribute(
+          "aria-label",
+          qty === 1
+            ? "Abrir carrito de compras, 1 artículo seleccionado"
+            : `Abrir carrito de compras, ${qty} artículos seleccionados`
+        );
+
+        if (badge) {
+          badge.textContent = qty > 99 ? "99+" : String(qty);
+        }
+
+        if (qty > 0) {
+          showDuringScroll();
+          if (increased) {
+            btn.classList.remove("is-bump");
+            void btn.offsetWidth;
+            btn.classList.add("is-bump");
+            clearTimeout(bumpTimer);
+            bumpTimer = setTimeout(() => btn.classList.remove("is-bump"), 240);
+          }
+        }
+      };
+
+      window.syncFloatingCartCount = syncCount;
+
+      if (mainBtn) {
+        btn.addEventListener("click", () => mainBtn.click());
+      }
+
+      if (mainCount) {
+        new MutationObserver(() => syncCount()).observe(mainCount, {
+          childList: true,
+          characterData: true,
+          subtree: true
+        });
+      }
+
+      btn.classList.add("is-idle");
+      syncCount();
+      window.addEventListener("scroll", showDuringScroll, { passive: true });
+      window.addEventListener("touchmove", showDuringScroll, { passive: true });
+      window.addEventListener("wheel", showDuringScroll, { passive: true });
     })();
   </script>
   <script src="app.js"></script>
