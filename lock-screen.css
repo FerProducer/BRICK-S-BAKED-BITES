@@ -1,0 +1,99 @@
+.bricks-lock-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(36, 23, 14, 0.88);
+  backdrop-filter: blur(6px);
+}
+
+.bricks-lock-overlay.is-locked {
+  display: flex;
+}
+
+.bricks-lock-card {
+  width: min(380px, 100%);
+  background: var(--paper, #f7f3ec);
+  color: var(--brown, #542e0c);
+  border: 3px solid var(--brown, #542e0c);
+  box-shadow: 10px 10px 0 var(--yellow, #f8f32b);
+  padding: 28px 24px;
+  text-align: center;
+}
+
+.bricks-lock-eyebrow {
+  margin: 0 0 8px;
+  font: 800 11px/1.2 var(--display, "Barlow Condensed", sans-serif);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.bricks-lock-card h2 {
+  margin: 0 0 6px;
+  font: 900 38px/0.9 var(--display, "Barlow Condensed", sans-serif);
+  letter-spacing: -0.5px;
+}
+
+.bricks-lock-sub {
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: #775c43;
+}
+
+.bricks-lock-display {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border: 2px solid var(--brown, #542e0c);
+  background: #fff;
+  color: var(--brown, #542e0c);
+  font: 900 28px/1 var(--display, "Barlow Condensed", sans-serif);
+  letter-spacing: 10px;
+  text-align: center;
+}
+
+.bricks-lock-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.bricks-lock-key {
+  padding: 14px 0;
+  border: 2px solid var(--brown, #542e0c);
+  background: #fff;
+  color: var(--brown, #542e0c);
+  font: 900 22px/1 var(--display, "Barlow Condensed", sans-serif);
+}
+
+.bricks-lock-key:hover {
+  background: var(--yellow, #f8f32b);
+}
+
+.bricks-lock-key--action {
+  background: var(--cream, #e1d4c7);
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+.bricks-lock-submit {
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  background: var(--brown, #542e0c);
+  color: var(--yellow, #f8f32b);
+  font: 900 16px/1 var(--display, "Barlow Condensed", sans-serif);
+  letter-spacing: 1.5px;
+}
+
+.bricks-lock-error {
+  min-height: 18px;
+  margin: 10px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #b71c1c;
+}
