@@ -95,3 +95,35 @@ self.addEventListener("fetch", (event) => {
     })
   );
 });
+(() => {
+  const btn = document.querySelector('.floating-cart');
+  if (!btn) return;
+
+  const badge = btn.querySelector('.cart-badge, span');
+  let idleTimer = null;
+  const IDLE_MS = 1200; // tiempo sin deslizar para ocultarse
+
+  const showAndResetIdle = () => {
+    btn.classList.remove('is-idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      // No ocultar si el usuario tiene el foco o el cursor encima
+      if (!btn.matches(':hover') && document.activeElement !== btn) {
+        btn.classList.add('is-idle');
+      }
+    }, IDLE_MS);
+  };
+
+  window.syncFloatingCartCount = (count) => {
+    const qty = Math.max(0, Number(count) || 0);
+    if (badge) badge.textContent = String(qty);
+    btn.classList.toggle('has-items', qty > 0);
+    if (qty > 0) showAndResetIdle();
+  };
+
+  // Inicializa oculto hasta que haya scroll (o sincroniza si ya hay items)
+  btn.classList.add('is-idle');
+  window.addEventListener('scroll', showAndResetIdle, { passive: true });
+  window.addEventListener('touchmove', showAndResetIdle, { passive: true });
+  window.addEventListener('wheel', showAndResetIdle, { passive: true });
+})();
