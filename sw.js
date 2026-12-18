@@ -96,6 +96,7 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
+
 (() => {
   const btn = document.querySelector('.floating-cart');
   if (!btn) return;
