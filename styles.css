@@ -49,24 +49,91 @@
     z-index: 2;
 }
 
-.floating-cart {
-  position: fixed;
-  right: 22px;
-  bottom: 22px;
-  z-index: 40;
-  box-shadow: 0 8px 22px rgba(36, 23, 14, 0.28);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+/* BOTÓN FLOTANTE DEL CARRITO — GALLETA REDONDA */
+.floating-cart{
+  position:fixed;
+  right:22px;
+  bottom:22px;
+  z-index:40;
+  width:72px;
+  height:72px;
+  padding:0;
+  border:5px solid #6c3b19;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:var(--brown);
+  background:
+    radial-gradient(circle at 26% 24%, #542e0c 0 4.5px, transparent 5px),
+    radial-gradient(circle at 64% 20%, #542e0c 0 5.5px, transparent 6px),
+    radial-gradient(circle at 76% 52%, #542e0c 0 6px, transparent 6.5px),
+    radial-gradient(circle at 46% 74%, #542e0c 0 5px, transparent 5.5px),
+    radial-gradient(circle at 22% 62%, #542e0c 0 4px, transparent 4.5px),
+    radial-gradient(circle at 35% 28%, #f0c27c 0 12%, #c98b48 56%, #995b2b 100%);
+  box-shadow:
+    inset -5px -6px 0 rgba(86,42,15,.22),
+    inset 4px 4px 0 rgba(255,226,163,.55),
+    0 10px 24px rgba(36,23,14,.32);
+  transform:translate3d(0,0,0) rotate(-10deg) scale(1);
+  opacity:1;
+  visibility:visible;
+  transition:
+    opacity .28s ease,
+    visibility .28s ease,
+    transform .28s cubic-bezier(.22,1,.36,1),
+    box-shadow .2s ease;
 }
 
-.floating-cart:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 26px rgba(36, 23, 14, 0.35);
+.floating-cart:hover{
+  transform:translate3d(0,-4px,0) rotate(-4deg) scale(1.05);
+  box-shadow:
+    inset -5px -6px 0 rgba(86,42,15,.22),
+    inset 4px 4px 0 rgba(255,226,163,.6),
+    0 14px 28px rgba(36,23,14,.38);
 }
 
-@media (max-width: 650px) {
-  .floating-cart {
-    right: 16px;
-    bottom: 16px;
+/* Estado oculto cuando la pantalla se queda inmóvil */
+.floating-cart.is-idle{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transform:translate3d(0,18px,0) rotate(-10deg) scale(.86);
+}
+
+/* Notificación / contador: solo visible cuando hay artículos */
+.floating-cart .cart-badge,
+.floating-cart span{
+  position:absolute;
+  top:-5px;
+  right:-5px;
+  min-width:25px;
+  height:25px;
+  padding:0 6px;
+  margin-left:0;
+  border-radius:999px;
+  display:grid;
+  place-items:center;
+  background:var(--yellow);
+  color:var(--brown);
+  border:2px solid var(--brown);
+  font:900 12px/1 var(--display);
+  box-shadow:0 3px 8px rgba(36,23,14,.28);
+  opacity:0;
+  transform:scale(0);
+  transition:transform .22s cubic-bezier(.34,1.56,.64,1), opacity .18s ease;
+}
+
+.floating-cart.has-items .cart-badge,
+.floating-cart.has-items span{
+  opacity:1;
+  transform:scale(1);
+}
+
+@media (max-width:650px){
+  .floating-cart{
+    right:16px;
+    bottom:16px;
+    width:64px;
+    height:64px;
   }
 }
-
