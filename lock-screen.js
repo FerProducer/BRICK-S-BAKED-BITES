@@ -1,166 +1,111 @@
 (() => {
-  const STORAGE_KEY_LOCKED = "bricks_screen_locked";
-  const STORAGE_KEY_PIN_HASH = "bricks_pos_pin_hash";
-  const DEFAULT_PIN = "1234"; // Cámbialo o sincronízalo desde tu módulo de caja
-  const IDLE_MINUTES = 5;
-  const MAX_ATTEMPTS = 5;
-  const COOLDOWN_MS = 30000;
+  const POS_PIN = "2806";
+  const AUTH_KEY = "bricks_pos_auth";
 
-  let currentPin = "";
-  let failedAttempts = 0;
-  let cooldownUntil = 0;
-  let idleTimer = null;
-
-  async function sha256(text) {
-    if (!window.crypto || !crypto.subtle) return String(text);
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-    return Array.from(new Uint8Array(buf))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
-  }
-
-  async function ensurePinHash() {
-    if (!localStorage.getItem(STORAGE_KEY_PIN_HASH)) {
-      localStorage.setItem(STORAGE_KEY_PIN_HASH, await sha256(DEFAULT_PIN));
-    }
-  }
-
-  function buildOverlay() {
-    if (document.getElementById("bricksLockOverlay")) return;
-
-    const overlay = document.createElement("div");
-    overlay.id = "bricksLockOverlay";
-    overlay.className = "bricks-lock-overlay";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-labelledby", "bricksLockTitle");
-
-    overlay.innerHTML = `
-      <div class="bricks-lock-card">
-        <p class="bricks-lock-eyebrow">BRICK’S BAKED BITES · CONTROL DE ACCESO</p>
-        <h2 id="bricksLockTitle">PANTALLA BLOQUEADA</h2>
-        <p class="bricks-lock-sub">Ingresa el PIN del turno para continuar.</p>
-        <div id="bricksLockDisplay" class="bricks-lock-display" aria-live="polite">••••</div>
-        <div class="bricks-lock-keypad">
-          ${[1, 2, 3, 4, 5, 6, 7, 8, 9]
-            .map((n) => `<button type="button" class="bricks-lock-key" data-digit="${n}">${n}</button>`)
-            .join("")}
-          <button type="button" class="bricks-lock-key bricks-lock-key--action" data-action="clear">LIMPIAR</button>
-          <button type="button" class="bricks-lock-key" data-digit="0">0</button>
-          <button type="button" class="bricks-lock-key bricks-lock-key--action" data-action="back">⌫</button>
-        </div>
-        <button type="button" id="bricksLockSubmit" class="bricks-lock-submit">DESBLOQUEAR</button>
-        <p id="bricksLockError" class="bricks-lock-error" role="alert"></p>
-      </div>
-    `;
-
-    document.body.appendChild(overlay);
-
-    overlay.querySelectorAll("[data-digit]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (currentPin.length >= 6) return;
-        currentPin += btn.dataset.digit;
-        updateDisplay("");
-      });
-    });
-
-    overlay.querySelector('[data-action="clear"]').addEventListener("click", () => {
-      currentPin = "";
-      updateDisplay("");
-    });
-
-    overlay.querySelector('[data-action="back"]').addEventListener("click", () => {
-      currentPin = currentPin.slice(0, -1);
-      updateDisplay("");
-    });
-
-    document.getElementById("bricksLockSubmit").addEventListener("click", attemptUnlock);
-  }
-
-  function updateDisplay(errorMsg = "") {
-    const display = document.getElementById("bricksLockDisplay");
-    const err = document.getElementById("bricksLockError");
-    if (display) display.textContent = currentPin ? "•".repeat(currentPin.length) : "••••";
-    if (err) err.textContent = errorMsg;
-  }
-
-  function setLockedUI(locked) {
-    const overlay = document.getElementById("bricksLockOverlay");
-    if (!overlay) return;
-    overlay.classList.toggle("is-locked", Boolean(locked));
-    if (locked) {
-      currentPin = "";
-      updateDisplay("");
-    }
-  }
-
-  function lock(persist = true) {
-    if (persist) localStorage.setItem(STORAGE_KEY_LOCKED, "1");
-    setLockedUI(true);
-  }
-
-  async function attemptUnlock() {
-    const now = Date.now();
-    if (now < cooldownUntil) {
-      const seg = Math.ceil((cooldownUntil - now) / 1000);
-      updateDisplay(`Demasiados intentos. Espera ${seg}s.`);
-      return;
-    }
-
-    await ensurePinHash();
-    const expectedHash = localStorage.getItem(STORAGE_KEY_PIN_HASH);
-    const enteredHash = await sha256(currentPin);
-
-    if (enteredHash === expectedHash) {
-      failedAttempts = 0;
-      currentPin = "";
-      localStorage.setItem(STORAGE_KEY_LOCKED, "0");
-      setLockedUI(false);
-      resetIdleTimer();
-    } else {
-      failedAttempts += 1;
-      currentPin = "";
-      if (failedAttempts >= MAX_ATTEMPTS) {
-        cooldownUntil = Date.now() + COOLDOWN_MS;
-        failedAttempts = 0;
-        updateDisplay("PIN bloqueado temporalmente (30s).");
-      } else {
-        updateDisplay(`PIN incorrecto (${failedAttempts}/${MAX_ATTEMPTS}).`);
-      }
-    }
-  }
-
-  function resetIdleTimer() {
-    clearTimeout(idleTimer);
-    idleTimer = setTimeout(() => lock(true), IDLE_MINUTES * 60 * 1000);
-  }
-
-  window.BricksLockScreen = {
-    lock: () => lock(true),
-    isLocked: () => localStorage.getItem(STORAGE_KEY_LOCKED) === "1",
-    setPin: async (newPin) => {
-      localStorage.setItem(STORAGE_KEY_PIN_HASH, await sha256(String(newPin)));
+  const PAGE_META = {
+    inventario: {
+      eyebrow: "SISTEMA DE INVENTARIO",
+      title: 'INVENTARIO <em>BRICK’S.</em>',
+      sub: "Ingresa el PIN operativo para abrir el inventario.",
+      btn: "ENTRAR A INVENTARIO ↗"
+    },
+    clientes: {
+      eyebrow: "SISTEMA DE CLIENTES",
+      title: 'CLIENTES <em>BRICK’S.</em>',
+      sub: "Ingresa el PIN operativo para abrir el módulo de clientes.",
+      btn: "ENTRAR A CLIENTES ↗"
+    },
+    caja: {
+      eyebrow: "SISTEMA DE PUNTO DE VENTA",
+      title: 'CAJA <em>BRICK’S.</em>',
+      sub: "Ingresa el PIN operativo para abrir el panel.",
+      btn: "ENTRAR A CAJA ↗"
     }
   };
 
-  window.addEventListener("DOMContentLoaded", async () => {
-    buildOverlay();
-    await ensurePinHash();
-    setLockedUI(localStorage.getItem(STORAGE_KEY_LOCKED) === "1");
-    resetIdleTimer();
+  function detectModule() {
+    const attr = document.body.dataset.lockModule;
+    if (attr && PAGE_META[attr]) return attr;
+    const path = window.location.pathname.toLowerCase();
+    if (path.includes("inventario")) return "inventario";
+    if (path.includes("clientes")) return "clientes";
+    return "caja";
+  }
 
-    ["pointerdown", "keydown", "touchstart", "scroll"].forEach((evt) => {
-      window.addEventListener(evt, resetIdleTimer, { passive: true });
-    });
+  function ensurePinGate() {
+    let gate = document.getElementById("pinGate");
+    if (gate) return gate;
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) lock(true);
-    });
+    const meta = PAGE_META[detectModule()];
+    gate = document.createElement("div");
+    gate.className = "pin-gate";
+    gate.id = "pinGate";
+    gate.innerHTML = `
+      <div class="pin-card">
+        <img src="assets/logo-bricks.webp" alt="BRICK'S BAKED BITES">
+        <p class="eyebrow">${meta.eyebrow}</p>
+        <h1>${meta.title}</h1>
+        <p class="pin-sub">${meta.sub}</p>
+        <input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="••••">
+        <button class="btn btn-dark full" id="pinSubmit">${meta.btn}</button>
+        <small id="pinError" class="error-msg"></small>
+        <a href="index.html" class="back-link">← Volver al menú público</a>
+      </div>
+    `;
+    document.body.prepend(gate);
+    return gate;
+  }
 
-    window.addEventListener("storage", (e) => {
-      if (e.key === STORAGE_KEY_LOCKED) {
-        setLockedUI(e.newValue === "1");
+  function setUnlocked(unlocked) {
+    const gate = document.getElementById("pinGate");
+    if (!gate) return;
+    gate.classList.toggle("is-unlocked", unlocked);
+    gate.style.display = unlocked ? "none" : "grid";
+  }
+
+  window.BricksLockScreen = {
+    lock() {
+      sessionStorage.removeItem(AUTH_KEY);
+      const input = document.getElementById("pinInput");
+      const err = document.getElementById("pinError");
+      if (input) input.value = "";
+      if (err) err.textContent = "";
+      setUnlocked(false);
+    },
+    isUnlocked() {
+      return sessionStorage.getItem(AUTH_KEY) === "1";
+    }
+  };
+
+  window.addEventListener("DOMContentLoaded", () => {
+    ensurePinGate();
+
+    const input = document.getElementById("pinInput");
+    const submit = document.getElementById("pinSubmit");
+    const error = document.getElementById("pinError");
+
+    const validatePin = () => {
+      if (input.value.trim() === POS_PIN) {
+        error.textContent = "";
+        sessionStorage.setItem(AUTH_KEY, "1");
+        setUnlocked(true);
+        if (typeof window.syncFromSheets === "function") {
+          window.syncFromSheets();
+        }
+      } else {
+        error.textContent = "PIN incorrecto.";
       }
-    });
+    };
+
+    if (submit) submit.addEventListener("click", validatePin);
+    if (input) {
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") validatePin();
+      });
+    }
+
+    if (sessionStorage.getItem(AUTH_KEY) === "1") {
+      setUnlocked(true);
+    }
   });
 })();
