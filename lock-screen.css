@@ -1,99 +1,106 @@
-.bricks-lock-overlay {
+/* PANTALLA DE BLOQUEO COMPARTIDA — BRICK'S BAKED BITES */
+.pin-gate {
   position: fixed;
   inset: 0;
+  background: var(--brown, #542e0c);
   z-index: 9999;
-  display: none;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   padding: 20px;
-  background: rgba(36, 23, 14, 0.88);
-  backdrop-filter: blur(6px);
 }
 
-.bricks-lock-overlay.is-locked {
-  display: flex;
+.pin-gate.is-unlocked {
+  display: none;
 }
 
-.bricks-lock-card {
-  width: min(380px, 100%);
+.pin-card {
   background: var(--paper, #f7f3ec);
-  color: var(--brown, #542e0c);
-  border: 3px solid var(--brown, #542e0c);
-  box-shadow: 10px 10px 0 var(--yellow, #f8f32b);
-  padding: 28px 24px;
+  padding: 36px 28px;
+  width: min(380px, 100%);
   text-align: center;
+  border: 3px solid var(--yellow, #f8f32b);
+  font-family: var(--body, "DM Sans", sans-serif);
+  color: var(--brown, #542e0c);
 }
 
-.bricks-lock-eyebrow {
-  margin: 0 0 8px;
-  font: 800 11px/1.2 var(--display, "Barlow Condensed", sans-serif);
+.pin-card img {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  margin-bottom: 10px;
+}
+
+.pin-card .eyebrow {
+  font: 800 12px var(--display, "Barlow Condensed", Impact, sans-serif);
   letter-spacing: 2px;
-  text-transform: uppercase;
+  margin: 0 0 8px;
 }
 
-.bricks-lock-card h2 {
-  margin: 0 0 6px;
-  font: 900 38px/0.9 var(--display, "Barlow Condensed", sans-serif);
+.pin-card h1 {
+  font-family: var(--display, "Barlow Condensed", Impact, sans-serif);
+  font-size: 54px;
+  line-height: 0.9;
+  margin: 0;
   letter-spacing: -0.5px;
 }
 
-.bricks-lock-sub {
-  margin: 0 0 18px;
+.pin-card h1 em {
+  font-style: normal;
+  color: var(--tan, #c49c65);
+}
+
+.pin-sub {
   font-size: 13px;
-  color: #775c43;
+  color: var(--olive, #87643b);
+  margin: 10px 0 18px;
 }
 
-.bricks-lock-display {
+.pin-card input {
   width: 100%;
-  padding: 12px 14px;
-  margin-bottom: 14px;
-  border: 2px solid var(--brown, #542e0c);
-  background: #fff;
-  color: var(--brown, #542e0c);
-  font: 900 28px/1 var(--display, "Barlow Condensed", sans-serif);
-  letter-spacing: 10px;
   text-align: center;
-}
-
-.bricks-lock-keypad {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.bricks-lock-key {
-  padding: 14px 0;
+  font: 900 28px var(--display, "Barlow Condensed", Impact, sans-serif);
+  letter-spacing: 8px;
+  padding: 12px;
   border: 2px solid var(--brown, #542e0c);
+  margin-bottom: 14px;
   background: #fff;
   color: var(--brown, #542e0c);
-  font: 900 22px/1 var(--display, "Barlow Condensed", sans-serif);
+  box-sizing: border-box;
 }
 
-.bricks-lock-key:hover {
-  background: var(--yellow, #f8f32b);
-}
-
-.bricks-lock-key--action {
-  background: var(--cream, #e1d4c7);
-  font-size: 15px;
-  letter-spacing: 1px;
-}
-
-.bricks-lock-submit {
+.pin-card .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
-  padding: 14px;
+  padding: 13px 18px;
   border: 0;
   background: var(--brown, #542e0c);
   color: var(--yellow, #f8f32b);
-  font: 900 16px/1 var(--display, "Barlow Condensed", sans-serif);
-  letter-spacing: 1.5px;
+  font: 900 14px var(--display, "Barlow Condensed", Impact, sans-serif);
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
 }
 
-.bricks-lock-error {
-  min-height: 18px;
-  margin: 10px 0 0;
-  font-size: 12px;
+.pin-card .btn:hover {
+  transform: translateY(-2px);
+}
+
+.pin-card .error-msg {
+  display: block;
+  color: #b91c1c;
   font-weight: 700;
-  color: #b71c1c;
+  margin-top: 10px;
+  min-height: 18px;
+  font-size: 13px;
+}
+
+.pin-card .back-link {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--brown, #542e0c);
+  text-decoration: underline;
 }
