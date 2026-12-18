@@ -3,8 +3,9 @@ const POS_PIN = "2806"; // Cambia este PIN por el que prefieras
 
 // Respaldo local en caso de que aún no conectes Sheets o falle la red
 const FALLBACK_PRODUCTS = [
-  { id: "box6", nombre: "BRICK’S BITE PACK (~20 pzas)", categoria: "boxes", precio: 60, stock: 20, unidad: "cajas" },
+  { id: "BBP", nombre: "BRICK’S BITE PACK (20 pzas)", categoria: "boxes", precio: 60, stock: 10, unidad: "cajas" },
   { id: "masa_b2b", nombre: "Masa Cruda Chocolate Chip (1 kg)", categoria: "b2b", precio: 415, stock: 10, unidad: "kg" }
+  { id: "BMB", nombre: "BRICK’S MEGA BITE (~53 pzas)", categoria: "boxes", precio: 250, stock: 2, unidad: "cajas" },
 ];
 
 let state = {
