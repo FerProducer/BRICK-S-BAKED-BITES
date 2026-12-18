@@ -1,6 +1,9 @@
 const INV_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwWr9Sd6JgqsVoZ9FbnZwIw8crIsx6Cg_DbWvLGtMVMvKoISuksk0w5chFoAKDOvPKv/exec";
 
 const FALLBACK_INV_PRODUCTOS = [
+  { id_producto: "chip", nombre: "BRICK’S MEGA BITE (500 g)", tipo: "bote", precio_venta: 199, stock_actual: 0, unidad: "botes", stock_minimo: 2, activo: true },
+  { id_producto: "double", nombre: "Double Chocolate", tipo: "pieza", precio_venta: 40, stock_actual: 0, unidad: "piezas", stock_minimo: 5, activo: true },
+  { id_producto: "caramel", nombre: "Chunky Caramel", tipo: "pieza", precio_venta: 45, stock_actual: 0, unidad: "piezas", stock_minimo: 5, activo: true },
   { id_producto: "box6", nombre: "BRICK’S BITE PACK (~20 pzas)", tipo: "caja", precio_venta: 60, stock_actual: 0, unidad: "cajas", stock_minimo: 5, activo: true },
   { id_producto: "masa_b2b", nombre: "Masa Cruda Chocolate Chip (1 kg)", tipo: "masa_b2b", precio_venta: 415, stock_actual: 0, unidad: "kg", stock_minimo: 2, activo: true }
 ];
@@ -30,6 +33,14 @@ let invState = {
 
 const $inv = (id) => document.getElementById(id);
 
+function escapeHtml(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 function toastInv(msg) {
   const el = $inv("invToast");
   el.textContent = msg;
@@ -56,14 +67,14 @@ async function syncInventory() {
   try {
     const res = await fetch(`${INV_SCRIPT_URL}?action=sync_inv`, { cache: "no-store" });
     const data = await res.json();
-    if (data.ok) {
+    if (data && data.ok) {
       invState.insumos = (data.insumos && data.insumos.length) ? data.insumos : [...FALLBACK_INV_INSUMOS];
       invState.recetas = data.recetas || [];
       invState.productos = (data.productos && data.productos.length) ? data.productos : [...FALLBACK_INV_PRODUCTOS];
       invState.movimientos = data.movimientos || [];
       $inv("invSyncText").textContent = `Actualizado · ${new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}`;
     } else {
-      $inv("invSyncText").textContent = data.error || "Error al sincronizar";
+      $inv("invSyncText").textContent = (data && data.error) || "Error al sincronizar";
     }
   } catch (err) {
     console.error("Error GET Inventario:", err);
@@ -95,14 +106,18 @@ async function postInventory(payload) {
   }
 }
 
-function renderAlerts() {
+function getStockAlertsSummary() {
   const lowIns = invState.insumos.filter((i) => Number(i.stock_actual || 0) <= Number(i.punto_reorden || 0));
   const lowProd = invState.productos.filter((p) => Number(p.stock_actual || 0) <= Number(p.stock_minimo || 0));
-  const bar = $inv("alertsBar");
-
   const msgs = [];
   if (lowIns.length) msgs.push(`Insumos/empaques en reorden: ${lowIns.map((x) => `${x.nombre} (${x.stock_actual} ${x.unidad_base})`).join(", ")}`);
   if (lowProd.length) msgs.push(`Productos/masa en mínimo: ${lowProd.map((x) => `${x.nombre} (${x.stock_actual} ${x.unidad})`).join(", ")}`);
+  return { lowIns, lowProd, msgs };
+}
+
+function renderAlerts() {
+  const { msgs } = getStockAlertsSummary();
+  const bar = $inv("alertsBar");
 
   if (!msgs.length) {
     bar.style.display = "none";
@@ -113,16 +128,30 @@ function renderAlerts() {
 }
 
 function renderSelectsAndPreview() {
+  const prevProdSalida = $inv("prodSalida").value;
+  const prevOutProd = $inv("outProdSelect").value;
+  const prevIns = $inv("insSelect").value;
+
   const prodOpts = invState.productos
-    .map((p) => `<option value="${p.id_producto}">${p.nombre} (${p.stock_actual} ${p.unidad})</option>`)
+    .map((p) => `<option value="${escapeHtml(p.id_producto)}">${escapeHtml(p.nombre)} (${escapeHtml(p.stock_actual)} ${escapeHtml(p.unidad)})</option>`)
     .join("");
   $inv("prodSalida").innerHTML = prodOpts;
   $inv("outProdSelect").innerHTML = prodOpts;
 
+  if (prevProdSalida && invState.productos.some((p) => String(p.id_producto) === prevProdSalida)) {
+    $inv("prodSalida").value = prevProdSalida;
+  }
+  if (prevOutProd && invState.productos.some((p) => String(p.id_producto) === prevOutProd)) {
+    $inv("outProdSelect").value = prevOutProd;
+  }
+
   const insOpts = invState.insumos
-    .map((i) => `<option value="${i.id_insumo}">${i.nombre} (${i.stock_actual} ${i.unidad_base})</option>`)
+    .map((i) => `<option value="${escapeHtml(i.id_insumo)}">${escapeHtml(i.nombre)} (${escapeHtml(i.stock_actual)} ${escapeHtml(i.unidad_base)})</option>`)
     .join("");
   $inv("insSelect").innerHTML = insOpts;
+  if (prevIns && invState.insumos.some((i) => String(i.id_insumo) === prevIns)) {
+    $inv("insSelect").value = prevIns;
+  }
 
   renderRecipePreview();
 }
@@ -142,21 +171,22 @@ function renderRecipePreview() {
     const desc = Number(r.cant_por_lote || 0) * lotes;
     const unit = ins ? ins.unidad_base : "";
     const name = ins ? ins.nombre : r.id_insumo;
-    return `<div class="recipe-row"><span>${name}</span><strong>-${desc} ${unit}</strong></div>`;
+    return `<div class="recipe-row"><span>${escapeHtml(name)}</span><strong>-${escapeHtml(desc)} ${escapeHtml(unit)}</strong></div>`;
   }).join("");
 }
 
 function renderTables() {
   $inv("finishedStockList").innerHTML = `
     <table>
-      <thead><tr><th>Producto / Masa</th><th>Tipo</th><th>Stock</th><th>Precio</th></tr></thead>
+      <thead><tr><th>Producto / Masa</th><th>Tipo</th><th>Stock</th><th>Mínimo</th><th>Precio</th></tr></thead>
       <tbody>
         ${invState.productos.map((p) => {
           const low = Number(p.stock_actual || 0) <= Number(p.stock_minimo || 0);
           return `<tr class="${low ? "low-stock" : ""}">
-            <td>${p.nombre}</td>
-            <td>${p.tipo}</td>
-            <td>${p.stock_actual} ${p.unidad}</td>
+            <td>${escapeHtml(p.nombre)}</td>
+            <td>${escapeHtml(p.tipo)}</td>
+            <td>${escapeHtml(p.stock_actual)} ${escapeHtml(p.unidad)}</td>
+            <td>${escapeHtml(p.stock_minimo ?? 0)} ${escapeHtml(p.unidad)}</td>
             <td>$${Number(p.precio_venta || 0)}</td>
           </tr>`;
         }).join("")}
@@ -166,15 +196,22 @@ function renderTables() {
 
   $inv("insumosTable").innerHTML = `
     <table>
-      <thead><tr><th>Insumo / Empaque</th><th>Categoría</th><th>Stock</th><th>Reorden</th></tr></thead>
+      <thead><tr><th>Insumo / Empaque</th><th>Categoría</th><th>Stock</th><th>Reorden</th><th>Sugerido</th></tr></thead>
       <tbody>
         ${invState.insumos.map((i) => {
-          const low = Number(i.stock_actual || 0) <= Number(i.punto_reorden || 0);
+          const stock = Number(i.stock_actual || 0);
+          const reorden = Number(i.punto_reorden || 0);
+          const low = stock <= reorden;
+          const deficit = low ? Math.max(reorden * 2 - stock, reorden - stock) : 0;
+          const sugeridoTxt = low
+            ? `<span class="badge-print-alert">+${Number(deficit.toFixed(2))} ${escapeHtml(i.unidad_base)}</span>`
+            : `<span class="badge-print-ok">OK</span>`;
           return `<tr class="${low ? "low-stock" : ""}">
-            <td>${i.nombre}</td>
-            <td>${i.categoria}</td>
-            <td>${i.stock_actual} ${i.unidad_base}</td>
-            <td>${i.punto_reorden}</td>
+            <td>${escapeHtml(i.nombre)}</td>
+            <td>${escapeHtml(i.categoria)}</td>
+            <td>${escapeHtml(i.stock_actual)} ${escapeHtml(i.unidad_base)}</td>
+            <td>${escapeHtml(reorden)}</td>
+            <td>${sugeridoTxt}</td>
           </tr>`;
         }).join("")}
       </tbody>
@@ -187,10 +224,10 @@ function renderTables() {
       <tbody>
         ${invState.movimientos.map((m) => `
           <tr>
-            <td>${String(m.fecha_hora || "").slice(0, 16).replace("T", " ")}</td>
-            <td>${m.tipo_mov}</td>
-            <td>${m.origen_destino}</td>
-            <td>${m.detalle}</td>
+            <td>${escapeHtml(String(m.fecha_hora || "").slice(0, 16).replace("T", " "))}</td>
+            <td>${escapeHtml(m.tipo_mov)}</td>
+            <td>${escapeHtml(m.origen_destino)}</td>
+            <td>${escapeHtml(m.detalle)}</td>
           </tr>
         `).join("")}
       </tbody>
@@ -204,8 +241,45 @@ function renderInventoryUI() {
   renderTables();
 }
 
+function printInventoryReport(mode) {
+  const now = new Date();
+  const stamp = now.toLocaleString("es-MX", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+  const { lowIns, lowProd, msgs } = getStockAlertsSummary();
+
+  if (mode === "produccion") {
+    $inv("printDocTitle").textContent = "BRICK’S BAKED BITES · GUÍA DE PRODUCCIÓN Y STOCK";
+    $inv("printDocSubtitle").textContent = "Sección 2: Cajas terminadas, botes y masa cruda B2B";
+    $inv("printDocMeta").innerHTML = `<strong>Fecha:</strong> ${escapeHtml(stamp)}<br><strong>Items en mínimo:</strong> ${lowProd.length}`;
+  } else {
+    $inv("printDocTitle").textContent = "BRICK’S BAKED BITES · LISTA DE COMPRAS E INSUMOS";
+    $inv("printDocSubtitle").textContent = "Sección 3: Materias primas y empaques (reorden sugerido)";
+    $inv("printDocMeta").innerHTML = `<strong>Fecha:</strong> ${escapeHtml(stamp)}<br><strong>Items en reorden:</strong> ${lowIns.length}`;
+  }
+
+  $inv("printDocAlerts").textContent = msgs.length ? `ALERTAS: ${msgs.join(" · ")}` : "";
+
+  document.body.classList.remove("print-mode-produccion", "print-mode-compras");
+  document.body.classList.add(mode === "produccion" ? "print-mode-produccion" : "print-mode-compras");
+
+  const cleanup = () => {
+    document.body.classList.remove("print-mode-produccion", "print-mode-compras");
+    window.removeEventListener("afterprint", cleanup);
+  };
+  window.addEventListener("afterprint", cleanup);
+  window.print();
+}
+
 $inv("prodSalida").addEventListener("change", renderRecipePreview);
 $inv("prodLotes").addEventListener("input", renderRecipePreview);
+
+$inv("btnPrintProduccion").addEventListener("click", () => printInventoryReport("produccion"));
+$inv("btnPrintCompras").addEventListener("click", () => printInventoryReport("compras"));
 
 $inv("btnRegistrarLote").addEventListener("click", async () => {
   const id_producto = $inv("prodSalida").value;
