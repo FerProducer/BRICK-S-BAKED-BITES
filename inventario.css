@@ -11,7 +11,7 @@
   --body: "DM Sans", sans-serif;
 }
 
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 body {
   margin: 0;
   background: var(--paper);
@@ -40,6 +40,7 @@ h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -0.5px; }
 .btn-yellow { background: var(--yellow); color: var(--brown); }
 .btn-dark { background: var(--brown); color: var(--yellow); }
 .btn-outline { background: transparent; border: 1px solid var(--brown); color: var(--brown); padding: 8px 12px; }
+.btn-sm { padding: 7px 11px; font-size: 12px; }
 
 .inv-header {
   background: var(--paper);
@@ -76,6 +77,8 @@ h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -0.5px; }
 .inv-panel { display: none; }
 .inv-panel.active { display: block; }
 
+.print-header { display: none; }
+
 .alerts-bar {
   background: #fef08a;
   border: 2px solid var(--brown);
@@ -88,6 +91,15 @@ h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -0.5px; }
 .inv-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
 .card { background: #fff; border: 2px solid var(--brown); padding: 20px; }
 .card h2 { font-size: 28px; margin-bottom: 10px; }
+.card-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.card-head-row h2 { margin-bottom: 0; }
 .muted { font-size: 13px; color: var(--olive); margin-bottom: 14px; }
 
 .field { margin-bottom: 12px; }
@@ -113,6 +125,22 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; }
 th { font: 800 12px var(--display); letter-spacing: 0.8px; background: var(--paper); }
 .low-stock { background: #fef08a; font-weight: 700; }
+.badge-print-alert {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid var(--brown);
+  background: #fef08a;
+  color: var(--brown);
+  font: 800 11px var(--display);
+  letter-spacing: 0.6px;
+}
+.badge-print-ok {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  color: var(--olive);
+  font: 700 11px var(--display);
+}
 
 .toast {
   position: fixed;
@@ -132,4 +160,87 @@ th { font: 800 12px var(--display); letter-spacing: 0.8px; background: var(--pap
 
 @media (max-width: 860px) {
   .inv-grid-2 { grid-template-columns: 1fr; }
+}
+
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 12mm;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+  }
+
+  .inv-header,
+  .alerts-bar,
+  .no-print,
+  .toast,
+  #pinGate,
+  [id*="pinGate"],
+  [class*="lock-screen"] {
+    display: none !important;
+  }
+
+  .inv-main {
+    padding: 0;
+  }
+
+  .print-header {
+    display: block;
+    border-bottom: 2px solid #000;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+  .print-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .print-header h1 {
+    font-size: 22pt;
+    color: #000;
+  }
+  .print-header p,
+  .print-meta {
+    font-size: 9.5pt;
+    color: #222;
+    margin: 2px 0 0;
+    text-align: right;
+  }
+  .print-alerts {
+    margin-top: 8px;
+    padding: 6px 10px;
+    border: 1px solid #000;
+    background: #fef9c3;
+    font-size: 9.5pt;
+    font-weight: 700;
+  }
+  .print-alerts:empty { display: none; }
+
+  .inv-panel,
+  .inv-grid-2,
+  .printable-card {
+    display: block !important;
+    width: 100% !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+
+  body.print-mode-produccion #panel-insumos,
+  body.print-mode-compras #panel-stock {
+    display: none !important;
+  }
+
+  .table-wrap { overflow: visible; }
+  th, td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #444;
+    color: #000;
+  }
+  th { background: #f3f3f3 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .low-stock { background: #fef9c3 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
