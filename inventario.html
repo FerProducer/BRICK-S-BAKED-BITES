@@ -39,6 +39,18 @@
   </header>
 
   <main class="inv-main">
+    <!-- ENCABEZADO EXCLUSIVO PARA IMPRESIÓN -->
+    <section class="print-header" id="printSheetHeader" aria-hidden="true">
+      <div class="print-header-top">
+        <div>
+          <h1 id="printDocTitle">BRICK’S BAKED BITES · REPORTE</h1>
+          <p id="printDocSubtitle">Guía operativa de inventario</p>
+        </div>
+        <div class="print-meta" id="printDocMeta"></div>
+      </div>
+      <div class="print-alerts" id="printDocAlerts"></div>
+    </section>
+
     <!-- ALERTAS DE REORDEN -->
     <section class="alerts-bar" id="alertsBar" style="display:none;"></section>
 
@@ -84,12 +96,15 @@
     <!-- TAB 2: STOCK DE PRODUCTOS TERMINADOS Y MASA B2B -->
     <section class="inv-panel" id="panel-stock">
       <div class="inv-grid-2">
-        <div class="card">
-          <h2>STOCK ACTUAL (CAJAS Y MASA B2B)</h2>
+        <div class="card printable-card" id="printCardStock">
+          <div class="card-head-row">
+            <h2>STOCK ACTUAL (CAJAS Y MASA B2B)</h2>
+            <button type="button" class="btn btn-outline btn-sm no-print" id="btnPrintProduccion">🖨 IMPRIMIR GUÍA</button>
+          </div>
           <div id="finishedStockList" class="table-wrap"></div>
         </div>
 
-        <div class="card">
+        <div class="card no-print">
           <h2>SALIDA / MERMA / AJUSTE DE PRODUCTO</h2>
           <div class="field">
             <label for="outProdSelect">PRODUCTO</label>
@@ -119,12 +134,15 @@
     <!-- TAB 3: INSUMOS Y EMPAQUES -->
     <section class="inv-panel" id="panel-insumos">
       <div class="inv-grid-2">
-        <div class="card">
-          <h2>MATERIA PRIMA Y EMPAQUES</h2>
+        <div class="card printable-card" id="printCardInsumos">
+          <div class="card-head-row">
+            <h2>MATERIA PRIMA Y EMPAQUES</h2>
+            <button type="button" class="btn btn-outline btn-sm no-print" id="btnPrintCompras">🖨 IMPRIMIR COMPRAS</button>
+          </div>
           <div id="insumosTable" class="table-wrap"></div>
         </div>
 
-        <div class="card">
+        <div class="card no-print">
           <h2>COMPRA / ENTRADA / MERMA DE INSUMO</h2>
           <div class="field">
             <label for="insSelect">INSUMO O EMPAQUE</label>
