@@ -95,19 +95,21 @@ self.addEventListener("fetch", (event) => {
     })
   );
 });
+
 (() => {
   const btn = document.querySelector('.floating-cart');
   if (!btn) return;
 
-  const badge = btn.querySelector('.cart-badge, span');
+  const badge = btn.querySelector('.cart-badge');
   let idleTimer = null;
-  const IDLE_MS = 1200; // tiempo sin deslizar para ocultarse
+  let bumpTimer = null;
+  let lastCount = 0;
+  const IDLE_MS = 1200;
 
-  const showAndResetIdle = () => {
+  const showDuringScroll = () => {
     btn.classList.remove('is-idle');
     clearTimeout(idleTimer);
     idleTimer = setTimeout(() => {
-      // No ocultar si el usuario tiene el foco o el cursor encima
       if (!btn.matches(':hover') && document.activeElement !== btn) {
         btn.classList.add('is-idle');
       }
@@ -116,14 +118,36 @@ self.addEventListener("fetch", (event) => {
 
   window.syncFloatingCartCount = (count) => {
     const qty = Math.max(0, Number(count) || 0);
-    if (badge) badge.textContent = String(qty);
+    const increased = qty > lastCount;
+    lastCount = qty;
+
+    btn.dataset.count = String(qty);
     btn.classList.toggle('has-items', qty > 0);
-    if (qty > 0) showAndResetIdle();
+    btn.setAttribute(
+      'aria-label',
+      qty === 1
+        ? 'Abrir carrito de compras, 1 artículo seleccionado'
+        : `Abrir carrito de compras, ${qty} artículos seleccionados`
+    );
+
+    if (badge) {
+      badge.textContent = qty > 99 ? '99+' : String(qty);
+    }
+
+    if (qty > 0) {
+      showDuringScroll();
+      if (increased) {
+        btn.classList.remove('is-bump');
+        void btn.offsetWidth; // reinicia animación pop
+        btn.classList.add('is-bump');
+        clearTimeout(bumpTimer);
+        bumpTimer = setTimeout(() => btn.classList.remove('is-bump'), 240);
+      }
+    }
   };
 
-  // Inicializa oculto hasta que haya scroll (o sincroniza si ya hay items)
   btn.classList.add('is-idle');
-  window.addEventListener('scroll', showAndResetIdle, { passive: true });
-  window.addEventListener('touchmove', showAndResetIdle, { passive: true });
-  window.addEventListener('wheel', showAndResetIdle, { passive: true });
+  window.addEventListener('scroll', showDuringScroll, { passive: true });
+  window.addEventListener('touchmove', showDuringScroll, { passive: true });
+  window.addEventListener('wheel', showDuringScroll, { passive: true });
 })();
