@@ -10,22 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="caja.css">
+  <link rel="stylesheet" href="lock-screen.css">
 </head>
-<body>
-
-  <!-- PANTALLA DE BLOQUEO POR PIN -->
-  <div class="pin-gate" id="pinGate">
-    <div class="pin-card">
-      <img src="assets/logo-bricks.webp" alt="BRICK'S BAKED BITES">
-      <p class="eyebrow">SISTEMA DE PUNTO DE VENTA</p>
-      <h1>CAJA <em>BRICK’S.</em></h1>
-      <p class="pin-sub">Ingresa el PIN operativo para abrir el panel.</p>
-      <input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="••••">
-      <button class="btn btn-dark full" id="pinSubmit">ENTRAR A CAJA ↗</button>
-      <small id="pinError" class="error-msg"></small>
-      <a href="index.html" class="back-link">← Volver al menú público</a>
-    </div>
-  </div>
+<body data-lock-module="caja">
 
   <!-- INTERFAZ PRINCIPAL POS -->
   <header class="pos-header">
@@ -44,6 +31,7 @@
     </nav>
 
     <div class="pos-actions">
+      <button type="button" class="btn btn-outline" onclick="window.BricksLockScreen && window.BricksLockScreen.lock()">BLOQUEAR</button>
       <button class="btn btn-outline" id="btnSync" title="Sincronizar con Google Sheets">↻ SINCRONIZAR</button>
       <a class="btn btn-outline" href="index.html">MENÚ ↗</a>
     </div>
@@ -209,13 +197,13 @@
 
   <div class="toast" id="posToast"></div>
   <script src="caja.js"></script>
+  <script src="lock-screen.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
-
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    });
-  }
-</script>
