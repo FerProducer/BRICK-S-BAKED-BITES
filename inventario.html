@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="inventario.css">
   <link rel="stylesheet" href="lock-screen.css">
 </head>
-<body>
+<body data-lock-module="inventario">
 
   <header class="inv-header">
     <div class="inv-brand">
@@ -24,7 +24,7 @@
     </div>
 
     <nav class="inv-tabs">
-      <button type="button" class="btn btn-outline" onclick="window.BricksLockScreen.lock()">BLOQUEAR</button>
+      <button type="button" class="btn btn-outline" onclick="window.BricksLockScreen && window.BricksLockScreen.lock()">BLOQUEAR</button>
       <button class="inv-tab active" data-tab="produccion">1. LOTE Y PRODUCCIÓN</button>
       <button class="inv-tab" data-tab="stock">2. CAJAS / MASA B2B</button>
       <button class="inv-tab" data-tab="insumos">3. INSUMOS Y EMPAQUES</button>
@@ -39,7 +39,6 @@
   </header>
 
   <main class="inv-main">
-    <!-- ENCABEZADO EXCLUSIVO PARA IMPRESIÓN -->
     <section class="print-header" id="printSheetHeader" aria-hidden="true">
       <div class="print-header-top">
         <div>
@@ -51,10 +50,8 @@
       <div class="print-alerts" id="printDocAlerts"></div>
     </section>
 
-    <!-- ALERTAS DE REORDEN -->
     <section class="alerts-bar" id="alertsBar" style="display:none;"></section>
 
-    <!-- TAB 1: PRODUCCIÓN POR LOTE (DESCUENTA INSUMOS/EMPAQUES Y SUMA PRODUCTO/MASA) -->
     <section class="inv-panel active" id="panel-produccion">
       <div class="inv-grid-2">
         <div class="card">
@@ -93,7 +90,6 @@
       </div>
     </section>
 
-    <!-- TAB 2: STOCK DE PRODUCTOS TERMINADOS Y MASA B2B -->
     <section class="inv-panel" id="panel-stock">
       <div class="inv-grid-2">
         <div class="card printable-card" id="printCardStock">
@@ -131,7 +127,6 @@
       </div>
     </section>
 
-    <!-- TAB 3: INSUMOS Y EMPAQUES -->
     <section class="inv-panel" id="panel-insumos">
       <div class="inv-grid-2">
         <div class="card printable-card" id="printCardInsumos">
@@ -168,7 +163,6 @@
       </div>
     </section>
 
-    <!-- TAB 4: HISTORIAL / KARDEX -->
     <section class="inv-panel" id="panel-historial">
       <div class="card">
         <h2>HISTORIAL RECIENTE DE MOVIMIENTOS</h2>
@@ -179,16 +173,13 @@
 
   <div class="toast" id="invToast"></div>
   <script src="inventario.js"></script>
-
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    });
-  }
-</script>
-
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
   <script src="lock-screen.js"></script>
-  
 </body>
 </html>
