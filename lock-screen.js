@@ -63,6 +63,14 @@
     gate.style.display = unlocked ? "none" : "grid";
   }
 
+  function triggerModuleSync() {
+    if (typeof window.syncFromSheets === "function") {
+      window.syncFromSheets();
+    } else if (typeof window.syncInventory === "function") {
+      window.syncInventory();
+    }
+  }
+
   window.BricksLockScreen = {
     lock() {
       sessionStorage.removeItem(AUTH_KEY);
@@ -85,14 +93,13 @@
     const error = document.getElementById("pinError");
 
     const validatePin = () => {
+      if (!input) return;
       if (input.value.trim() === POS_PIN) {
-        error.textContent = "";
+        if (error) error.textContent = "";
         sessionStorage.setItem(AUTH_KEY, "1");
         setUnlocked(true);
-        if (typeof window.syncFromSheets === "function") {
-          window.syncFromSheets();
-        }
-      } else {
+        triggerModuleSync();
+      } else if (error) {
         error.textContent = "PIN incorrecto.";
       }
     };
@@ -106,6 +113,7 @@
 
     if (sessionStorage.getItem(AUTH_KEY) === "1") {
       setUnlocked(true);
+      triggerModuleSync();
     }
   });
 })();
