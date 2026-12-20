@@ -5,18 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Brick's Baked Bites | Rendimiento y Utilidad B2B</title>
 
-  <!-- Favicon estándar para navegadores -->
   <link rel="icon" type="image/webp" sizes="32x32" href="assets/logo-bricks.webp" />
   <link rel="icon" type="image/webp" sizes="16x16" href="assets/logo-bricks.webp" />
   <link rel="shortcut icon" href="assets/logo-bricks.webp" />
-
-  <!-- Ícono al guardar en pantalla de inicio (iPhone / iPad) -->
   <link rel="apple-touch-icon" sizes="180x180" href="assets/logo-bricks.webp" />
-
-  <!-- Color de la barra superior en navegadores móviles -->
   <meta name="theme-color" content="#542E0C" />
 
-  <style> 
+  <style>
     :root {
       --espresso: #542E0C;
       --espresso-dark: #542E0C;
@@ -38,34 +33,6 @@
       color: var(--text);
       line-height: 1.45;
       padding: 0 16px 56px;
-    }
-
-    .topbar {
-      background: var(--espresso-dark);
-      color: var(--yellow);
-      padding: 10px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      border-bottom: 2px solid var(--caramel);
-      margin-bottom: 18px;
-    }
-
-    .topbar-brand {
-      font-size: 0.85rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: var(--yellow);
-      text-transform: uppercase;
-    }
-
-    .topbar-brand span {
-      color: var(--cream);
-      font-weight: 500;
-      text-transform: none;
-      margin-left: 6px;
     }
 
     .nav-links {
@@ -143,21 +110,10 @@
       gap: 12px;
     }
 
-    .cliente-contexto.visible {
-      display: flex;
-    }
+    .cliente-contexto.visible { display: flex; }
 
-    .cliente-contexto strong {
-      color: var(--espresso);
-      font-size: 1rem;
-    }
-
-    .cliente-contexto small {
-      display: block;
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-top: 2px;
-    }
+    .cliente-contexto strong { color: var(--espresso); font-size: 1rem; }
+    .cliente-contexto small { display: block; color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
 
     .wa-link {
       display: inline-block;
@@ -180,12 +136,7 @@
       justify-content: space-between;
     }
 
-    .nav-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
+    .nav-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
     .segmented {
       display: inline-flex;
@@ -207,10 +158,7 @@
       transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .tab-btn[aria-selected="true"] {
-      background: var(--espresso);
-      color: var(--yellow);
-    }
+    .tab-btn[aria-selected="true"] { background: var(--espresso); color: var(--yellow); }
 
     .action-btn {
       border: 2px solid var(--espresso);
@@ -274,11 +222,7 @@
     }
 
     tbody td.left { text-align: left; }
-
-    tbody tr.recommended {
-      background: rgba(248, 243, 43, 0.22);
-      font-weight: 600;
-    }
+    tbody tr.recommended { background: rgba(248, 243, 43, 0.22); font-weight: 600; }
 
     .badge {
       display: inline-block;
@@ -307,16 +251,8 @@
       border-top: 4px solid var(--caramel);
     }
 
-    .rule-card h3 {
-      font-size: 0.98rem;
-      color: var(--espresso);
-      margin-bottom: 6px;
-    }
-
-    .rule-card p {
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
+    .rule-card h3 { font-size: 0.98rem; color: var(--espresso); margin-bottom: 6px; }
+    .rule-card p { font-size: 0.88rem; color: var(--muted); }
 
     .gallery {
       margin-top: 32px;
@@ -332,159 +268,49 @@
       border: 1px solid rgba(84, 46, 12, 0.14);
     }
 
-    .card h3 {
-      font-size: 1rem;
-      color: var(--espresso);
-      margin-bottom: 10px;
-    }
-
-    .card img {
-      width: 100%;
-      height: auto;
-      border-radius: 8px;
-      display: block;
-    }
+    .card h3 { font-size: 1rem; color: var(--espresso); margin-bottom: 10px; }
+    .card img { width: 100%; height: auto; border-radius: 8px; display: block; }
 
     @media print {
-      @page {
-        size: letter;
-        margin: 10mm;
-      }
-
-      .topbar,
-      .cliente-contexto,
-      .controls,
-      .gallery {
-        display: none !important;
-      }
-
-      .panel {
-        display: block !important;
-      }
-
-      *, *::before, *::after {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-
-      body {
-        background: #FFFFFF !important;
-        color: var(--text) !important;
-        padding: 0 !important;
-        font-size: 10.5px;
-        line-height: 1.28;
-      }
-
-      .container {
-        max-width: 100% !important;
-        width: 100% !important;
-      }
-
-      .brand-header {
-        padding: 12px 16px !important;
-        margin-bottom: 10px !important;
-        border-radius: 8px !important;
-        border-bottom: 4px solid var(--yellow) !important;
-        break-inside: avoid;
-      }
-
-      .brand-title {
-        font-size: 1.35rem !important;
-      }
-
-      .brand-sub {
-        font-size: 0.78rem !important;
-        margin-top: 2px !important;
-      }
-
-      .banner {
-        padding: 8px 12px !important;
-        margin-bottom: 10px !important;
-        border-radius: 6px !important;
-        font-size: 0.8rem !important;
-        break-inside: avoid;
-      }
-
-      .section-title {
-        font-size: 0.95rem !important;
-        margin: 10px 0 6px !important;
-        break-after: avoid;
-        page-break-after: avoid;
-      }
-
-      .table-wrap {
-        box-shadow: none !important;
-        border-radius: 8px !important;
-        margin-bottom: 10px !important;
-        overflow: visible !important;
-        break-inside: avoid;
-      }
-
-      table {
-        width: 100% !important;
-        min-width: 0 !important;
-        font-size: 0.76rem !important;
-      }
-
-      thead th {
-        padding: 6px 6px !important;
-      }
-
-      tbody td {
-        padding: 5px 6px !important;
-      }
-
-      .badge {
-        font-size: 0.62rem !important;
-        padding: 1px 6px !important;
-        margin-top: 2px !important;
-      }
-
-      .rules-grid {
-        display: grid !important;
-        grid-template-columns: repeat(3, 1fr) !important;
-        gap: 8px !important;
-        margin-top: 6px !important;
-        break-inside: avoid;
-      }
-
-      .rule-card {
-        padding: 8px 10px !important;
-        border-radius: 8px !important;
-        box-shadow: none !important;
-        break-inside: avoid;
-      }
-
-      .rule-card h3 {
-        font-size: 0.8rem !important;
-        margin-bottom: 3px !important;
-      }
-
-      .rule-card p {
-        font-size: 0.72rem !important;
-        line-height: 1.24 !important;
-      }
+      @page { size: letter; margin: 10mm; }
+      .topbar, .cliente-contexto, .controls, .gallery { display: none !important; }
+      .panel { display: block !important; }
+      *, *::before, *::after { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #FFFFFF !important; color: var(--text) !important; padding: 0 !important; font-size: 10.5px; line-height: 1.28; }
+      .container { max-width: 100% !important; width: 100% !important; }
+      .brand-header { padding: 12px 16px !important; margin-bottom: 10px !important; border-radius: 8px !important; border-bottom: 4px solid var(--yellow) !important; break-inside: avoid; }
+      .brand-title { font-size: 1.35rem !important; }
+      .brand-sub { font-size: 0.78rem !important; margin-top: 2px !important; }
+      .banner { padding: 8px 12px !important; margin-bottom: 10px !important; border-radius: 6px !important; font-size: 0.8rem !important; break-inside: avoid; }
+      .section-title { font-size: 0.95rem !important; margin: 10px 0 6px !important; break-after: avoid; page-break-after: avoid; }
+      .table-wrap { box-shadow: none !important; border-radius: 8px !important; margin-bottom: 10px !important; overflow: visible !important; break-inside: avoid; }
+      table { width: 100% !important; min-width: 0 !important; font-size: 0.76rem !important; }
+      thead th { padding: 6px 6px !important; }
+      tbody td { padding: 5px 6px !important; }
+      .badge { font-size: 0.62rem !important; padding: 1px 6px !important; margin-top: 2px !important; }
+      .rules-grid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; margin-top: 6px !important; break-inside: avoid; }
+      .rule-card { padding: 8px 10px !important; border-radius: 8px !important; box-shadow: none !important; break-inside: avoid; }
+      .rule-card h3 { font-size: 0.8rem !important; margin-bottom: 3px !important; }
+      .rule-card p { font-size: 0.72rem !important; line-height: 1.24 !important; }
     }
   </style>
 </head>
 <body>
-  
-  <div class="Container">
+  <div class="container">
     <section class="brand-header">
       <div>
         <h1 class="brand-title">Brick's Baked Bites</h1>
         <p class="brand-sub">Proveeduría B2B · Rendimiento y Utilidad para Cafeterías · Delicias y Meoqui</p>
       </div>
-      <div
+      <div>
         <nav class="nav-links">
-      <a href="caja.html">Caja</a>
-      <a href="inventario.html">Inventario</a>
-      <a href="clientes.html" class="active">Clientes</a>
-    </nav>
-        </div>
+          <a href="caja.html">Caja</a>
+          <a href="inventario.html">Inventario</a>
+          <a href="clientes.html" class="active">Clientes</a>
+        </nav>
+      </div>
     </section>
 
-    <!-- CONTEXTO DEL CLIENTE ENVIADO DESDE CLIENTES.HTML -->
     <div class="cliente-contexto" id="clienteContexto">
       <div>
         <strong id="ctxNegocio">Cliente seleccionado</strong>
@@ -521,7 +347,6 @@
       </button>
     </div>
 
-    <!-- PANEL 1: RENDIMIENTO Y UTILIDAD -->
     <section class="panel active" id="panel-rentabilidad" aria-labelledby="tab-rentabilidad">
       <p class="banner" id="break-even-banner"></p>
 
@@ -544,7 +369,6 @@
       </div>
     </section>
 
-    <!-- PANEL 2: GUÍA DE PRODUCCIÓN Y HORNEADO -->
     <section class="panel" id="panel-produccion" aria-labelledby="tab-produccion">
       <p class="banner">
         Nota clave de cocina: si la masa sale directamente del congelador (-18 °C), añade únicamente +2 minutos al tiempo indicado sin alterar la temperatura.
@@ -669,7 +493,6 @@
       </div>
     </section>
 
-    <!-- GRÁFICAS ORIGINALES DE REFERENCIA -->
     <section class="gallery" aria-label="Gráficas originales de referencia">
       <article class="card">
         <h3>Gráfica Base $415 MXN / kg</h3>
@@ -752,7 +575,6 @@
       tab.addEventListener("click", () => switchSection(tab.dataset.panel));
     });
 
-    // Leer parámetros enviados desde clientes.html
     const params = new URLSearchParams(window.location.search);
     const negocio = (params.get("negocio") || "").trim();
     const encargado = (params.get("encargado") || "").trim();
@@ -783,13 +605,12 @@
     renderRate(415);
   </script>
 
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    });
-  }
-</script>
-  
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
