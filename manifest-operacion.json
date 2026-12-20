@@ -2,7 +2,7 @@
   "name": "Brick's Baked Bites | Operación",
   "short_name": "Brick's App",
   "description": "Clientes, rutas, cotizador B2B, caja e inventario de Brick's Baked Bites.",
-  "start_url": "./clientes.html",
+  "start_url": "./caja.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
