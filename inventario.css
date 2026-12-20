@@ -184,9 +184,7 @@ th { font: 800 12px var(--display); letter-spacing: 0.8px; background: var(--pap
     display: none !important;
   }
 
-  .inv-main {
-    padding: 0;
-  }
+  .inv-main { padding: 0; }
 
   .print-header {
     display: block;
@@ -200,10 +198,7 @@ th { font: 800 12px var(--display); letter-spacing: 0.8px; background: var(--pap
     align-items: flex-start;
     gap: 12px;
   }
-  .print-header h1 {
-    font-size: 22pt;
-    color: #000;
-  }
+  .print-header h1 { font-size: 22pt; color: #000; }
   .print-header p,
   .print-meta {
     font-size: 9.5pt;
