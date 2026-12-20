@@ -1,4 +1,5 @@
 const INV_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwWr9Sd6JgqsVoZ9FbnZwIw8crIsx6Cg_DbWvLGtMVMvKoISuksk0w5chFoAKDOvPKv/exec";
+const INV_CACHE_KEY = "bricks_inv_snapshot_v1";
 
 const FALLBACK_INV_PRODUCTOS = [
   { id_producto: "chip", nombre: "BRICK’S MEGA BITE (500 g)", tipo: "bote", precio_venta: 199, stock_actual: 0, unidad: "botes", stock_minimo: 2, activo: true },
@@ -43,9 +44,30 @@ function escapeHtml(val) {
 
 function toastInv(msg) {
   const el = $inv("invToast");
+  if (!el) return;
   el.textContent = msg;
   el.classList.add("show");
   setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function loadCachedInvSnapshot() {
+  try {
+    const raw = localStorage.getItem(INV_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.data ? parsed : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function saveCachedInvSnapshot(data) {
+  try {
+    localStorage.setItem(INV_CACHE_KEY, JSON.stringify({
+      savedAt: new Date().toISOString(),
+      data
+    }));
+  } catch (_) {}
 }
 
 document.querySelectorAll(".inv-tab").forEach((btn) => {
@@ -57,7 +79,7 @@ document.querySelectorAll(".inv-tab").forEach((btn) => {
   });
 });
 
-async function syncInventory() {
+window.syncInventory = async function syncInventory() {
   if (!INV_SCRIPT_URL.startsWith("http")) {
     $inv("invSyncText").textContent = "Configura INV_SCRIPT_URL en inventario.js";
     renderInventoryUI();
@@ -72,16 +94,29 @@ async function syncInventory() {
       invState.recetas = data.recetas || [];
       invState.productos = (data.productos && data.productos.length) ? data.productos : [...FALLBACK_INV_PRODUCTOS];
       invState.movimientos = data.movimientos || [];
+      saveCachedInvSnapshot(invState);
       $inv("invSyncText").textContent = `Actualizado · ${new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}`;
     } else {
       $inv("invSyncText").textContent = (data && data.error) || "Error al sincronizar";
     }
   } catch (err) {
     console.error("Error GET Inventario:", err);
-    $inv("invSyncText").textContent = "Error de conexión (respaldo activo)";
+    const snap = loadCachedInvSnapshot();
+    if (snap && snap.data) {
+      invState = {
+        insumos: snap.data.insumos || invState.insumos,
+        recetas: snap.data.recetas || invState.recetas,
+        productos: snap.data.productos || invState.productos,
+        movimientos: snap.data.movimientos || invState.movimientos
+      };
+      const hora = new Date(snap.savedAt).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+      $inv("invSyncText").textContent = `Respaldo local · ${hora}`;
+    } else {
+      $inv("invSyncText").textContent = "Error de conexión (respaldo activo)";
+    }
   }
   renderInventoryUI();
-}
+};
 
 async function postInventory(payload) {
   if (!INV_SCRIPT_URL.startsWith("http")) {
@@ -106,6 +141,19 @@ async function postInventory(payload) {
   }
 }
 
+async function runLockedButton(btn, busyText, fn) {
+  if (!btn || btn.disabled) return;
+  const prev = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = busyText;
+  try {
+    return await fn();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = prev;
+  }
+}
+
 function getStockAlertsSummary() {
   const lowIns = invState.insumos.filter((i) => Number(i.stock_actual || 0) <= Number(i.punto_reorden || 0));
   const lowProd = invState.productos.filter((p) => Number(p.stock_actual || 0) <= Number(p.stock_minimo || 0));
@@ -118,6 +166,7 @@ function getStockAlertsSummary() {
 function renderAlerts() {
   const { msgs } = getStockAlertsSummary();
   const bar = $inv("alertsBar");
+  if (!bar) return;
 
   if (!msgs.length) {
     bar.style.display = "none";
@@ -287,21 +336,25 @@ $inv("btnRegistrarLote").addEventListener("click", async () => {
   if (!id_producto || lotes <= 0) return toastInv("Indica un lote válido.");
 
   const overrideVal = Number($inv("prodUnidadesOverride").value || 0);
-  const res = await postInventory({
-    action: "producir_lote",
-    id_producto,
-    lotes,
-    unidades_producidas: overrideVal > 0 ? overrideVal : 0,
-    detalle: $inv("prodNota").value.trim()
-  });
+  const btn = $inv("btnRegistrarLote");
 
-  if (res.ok) {
+  const res = await runLockedButton(btn, "REGISTRANDO LOTE...", () =>
+    postInventory({
+      action: "producir_lote",
+      id_producto,
+      lotes,
+      unidades_producidas: overrideVal > 0 ? overrideVal : 0,
+      detalle: $inv("prodNota").value.trim()
+    })
+  );
+
+  if (res && res.ok) {
     toastInv("Lote registrado · Insumos actualizados");
     $inv("prodNota").value = "";
     $inv("prodUnidadesOverride").value = "";
-    await syncInventory();
+    await window.syncInventory();
   } else {
-    toastInv(res.error || "No se pudo registrar el lote");
+    toastInv((res && res.error) || "No se pudo registrar el lote");
   }
 });
 
@@ -310,19 +363,22 @@ $inv("btnSaveProdMov").addEventListener("click", async () => {
   const cantidad = Number($inv("outProdCant").value || 0);
   if (!id_producto || cantidad <= 0) return toastInv("Indica cantidad válida.");
 
-  const res = await postInventory({
-    action: "salida_producto",
-    id_producto,
-    tipo_mov: $inv("outProdTipo").value,
-    cantidad,
-    detalle: $inv("outProdDetalle").value.trim()
-  });
+  const btn = $inv("btnSaveProdMov");
+  const res = await runLockedButton(btn, "APLICANDO...", () =>
+    postInventory({
+      action: "salida_producto",
+      id_producto,
+      tipo_mov: $inv("outProdTipo").value,
+      cantidad,
+      detalle: $inv("outProdDetalle").value.trim()
+    })
+  );
 
-  if (res.ok) {
+  if (res && res.ok) {
     toastInv("Stock de producto actualizado");
     $inv("outProdCant").value = "";
     $inv("outProdDetalle").value = "";
-    await syncInventory();
+    await window.syncInventory();
   }
 });
 
@@ -331,22 +387,25 @@ $inv("btnSaveInsMov").addEventListener("click", async () => {
   const cantidad = Number($inv("insCant").value || 0);
   if (!id_insumo || cantidad <= 0) return toastInv("Indica cantidad válida.");
 
-  const res = await postInventory({
-    action: "mov_insumo",
-    id_insumo,
-    tipo_mov: $inv("insTipo").value,
-    cantidad,
-    detalle: $inv("insDetalle").value.trim()
-  });
+  const btn = $inv("btnSaveInsMov");
+  const res = await runLockedButton(btn, "GUARDANDO...", () =>
+    postInventory({
+      action: "mov_insumo",
+      id_insumo,
+      tipo_mov: $inv("insTipo").value,
+      cantidad,
+      detalle: $inv("insDetalle").value.trim()
+    })
+  );
 
-  if (res.ok) {
+  if (res && res.ok) {
     toastInv("Insumo actualizado");
     $inv("insCant").value = "";
     $inv("insDetalle").value = "";
-    await syncInventory();
+    await window.syncInventory();
   }
 });
 
-$inv("btnRefreshInv").addEventListener("click", syncInventory);
+$inv("btnRefreshInv").addEventListener("click", window.syncInventory);
 renderInventoryUI();
-syncInventory();
+window.syncInventory();
