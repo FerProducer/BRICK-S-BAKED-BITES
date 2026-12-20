@@ -58,40 +58,6 @@ h1, h2, h3 {
   text-decoration: none;
 }
 
-/* PIN GATE */
-.pin-gate {
-  position: fixed;
-  inset: 0;
-  background: var(--brown);
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-}
-.pin-card {
-  background: var(--paper);
-  padding: 36px 28px;
-  width: min(380px, 100%);
-  text-align: center;
-  border: 3px solid var(--yellow);
-}
-.pin-card img { width: 68px; height: 68px; object-fit: contain; margin-bottom: 10px; }
-.pin-card h1 { font-size: 54px; line-height: 0.9; }
-.pin-card h1 em { font-style: normal; color: var(--tan); }
-.pin-sub { font-size: 13px; color: var(--olive); margin: 10px 0 18px; }
-.pin-card input {
-  width: 100%;
-  text-align: center;
-  font: 900 28px var(--display);
-  letter-spacing: 8px;
-  padding: 12px;
-  border: 2px solid var(--brown);
-  margin-bottom: 14px;
-  background: #fff;
-}
-.error-msg { display: block; color: #b91c1c; font-weight: 700; margin-top: 10px; min-height: 18px; }
-.back-link { display: inline-block; margin-top: 16px; font-size: 12px; color: var(--brown); text-decoration: underline; }
-
 /* HEADER POS */
 .pos-header {
   background: var(--paper);
