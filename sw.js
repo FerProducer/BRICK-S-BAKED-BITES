@@ -1,14 +1,22 @@
-const CACHE_NAME = "bricks-baked-bites-v3";
+const CACHE_NAME = "bricks-baked-bites-v4";
 
 const CORE_ASSETS = [
   "./",
   "./index.html",
+  "./styles.css",
+  "./app.js",
   "./clientes.html",
   "./clientes.css",
   "./clientes.js",
-  "./cotizador.html",
+  "./cotizador-b2b.html",
   "./caja.html",
+  "./caja.css",
+  "./caja.js",
   "./inventario.html",
+  "./inventario.css",
+  "./inventario.js",
+  "./lock-screen.css",
+  "./lock-screen.js",
   "./manifest.json",
   "./assets/logo-bricks.webp"
 ];
@@ -16,16 +24,15 @@ const CORE_ASSETS = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      // Cachea uno por uno para que un archivo faltante no tumbe toda la instalación
       await Promise.all(
         CORE_ASSETS.map(async (url) => {
           try {
-            const response = await fetch(url, { cache: "no-cache" });
+            const response = await fetch(url, { cache: "no-store" });
             if (response.ok) {
               await cache.put(url, response);
             }
-          } catch (err) {
-            // Si algún asset opcional no existe aún, continúa sin bloquear el SW
+          } catch (_) {
+            // Ignora assets opcionales faltantes para no bloquear la instalación
           }
         })
       );
@@ -47,38 +54,45 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+function networkFirst(request, fallbackUrl) {
+  return fetch(new Request(request, { cache: "no-store" }))
+    .then((networkResponse) => {
+      if (networkResponse && networkResponse.ok) {
+        const copy = networkResponse.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+      }
+      return networkResponse;
+    })
+    .catch(async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      if (fallbackUrl) {
+        return (await caches.match(fallbackUrl)) || Response.error();
+      }
+      return Response.error();
+    });
+}
+
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
   const requestUrl = new URL(event.request.url);
-
-  // Dejar que peticiones a otros orígenes (como Google Apps Script) pasen directo
   if (requestUrl.origin !== self.location.origin) return;
 
-  // Navegación entre páginas HTML: red primero con respaldo en caché
   if (event.request.mode === "navigate") {
-    event.respondWith(
-      fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.ok) {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return networkResponse;
-        })
-        .catch(async () => {
-          const cachedPage = await caches.match(event.request);
-          return cachedPage || caches.match("./clientes.html") || caches.match("./index.html");
-        })
-    );
+    event.respondWith(networkFirst(event.request, "./index.html"));
     return;
   }
 
-  // Recursos estáticos (CSS, JS, imágenes): caché primero, luego red
+  const dest = event.request.destination;
+  if (dest === "script" || dest === "style" || dest === "document") {
+    event.respondWith(networkFirst(event.request));
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) return cachedResponse;
-
       return fetch(event.request).then((networkResponse) => {
         if (
           networkResponse &&
@@ -86,9 +100,7 @@ self.addEventListener("fetch", (event) => {
           networkResponse.type === "basic"
         ) {
           const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone));
         }
         return networkResponse;
       });
