@@ -1,0 +1,26 @@
+{
+  "id": "./clientes.html",
+  "name": "Brick's Baked Bites | Clientes",
+  "short_name": "Brick's CRM",
+  "description": "Registro de clientes, rutas y seguimiento de Brick's Baked Bites.",
+  "start_url": "./clientes.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F2EC",
+  "theme_color": "#542E0C",
+  "icons": [
+    {
+      "src": "assets/logo-bricks.webp",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/logo-bricks.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}
