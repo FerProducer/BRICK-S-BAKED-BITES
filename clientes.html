@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Brick's Baked Bites | Clientes y Rutas</title>
   <link rel="stylesheet" href="clientes.css" />
-  <link rel="manifest-clientes" href="manifest-clientes.json" />
+  <link rel="manifest" href="manifest-clientes.json" />
   <link rel="stylesheet" href="lock-screen.css">
-<meta name="theme-color" content="#542E0C" />
+  <meta name="theme-color" content="#542E0C" />
 
-<!-- Soporte específico para iOS (iPhone) -->
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Brick's CRM" />
-<link rel="apple-touch-icon" href="icon-192.png" />
+  <!-- Soporte específico para iOS (iPhone) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Brick's CRM" />
+
   <!-- Favicon estándar para navegadores -->
   <link rel="icon" type="image/webp" sizes="32x32" href="assets/logo-bricks.webp" />
   <link rel="icon" type="image/webp" sizes="16x16" href="assets/logo-bricks.webp" />
@@ -21,9 +21,6 @@
 
   <!-- Ícono al guardar en pantalla de inicio (iPhone / iPad) -->
   <link rel="apple-touch-icon" sizes="180x180" href="assets/logo-bricks.webp" />
-
-  <!-- Color de la barra superior en navegadores móviles -->
-  <meta name="theme-color" content="#542E0C" />
 </head>
 <body>
 
@@ -128,15 +125,39 @@
 
   <script src="clientes.js"></script>
 
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    });
-  }
-</script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
 
-<script src="lock-screen.js"></script>
-  
+  <script src="lock-screen.js"></script>
 </body>
 </html>
+```[cite: 6]
+
+---
+
+### 3. `cotizador-b2b.html` (encabezado corregido con `<div class="container">` y cierre de `<div>`)
+
+En el cuerpo de `cotizador-b2b.html`, el bloque superior queda así (manteniendo intactos tus estilos, tablas, scripts y registro de `sw.js`)[cite: 8]:
+
+```html
+<body>
+  <div class="container">
+    <section class="brand-header">
+      <div>
+        <h1 class="brand-title">Brick's Baked Bites</h1>
+        <p class="brand-sub">Proveeduría B2B · Rendimiento y Utilidad para Cafeterías · Delicias y Meoqui</p>
+      </div>
+      <div>
+        <nav class="nav-links">
+          <a href="caja.html">Caja</a>
+          <a href="inventario.html">Inventario</a>
+          <a href="clientes.html" class="active">Clientes</a>
+        </nav>
+      </div>
+    </section>
+```[cite: 8]
