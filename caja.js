@@ -1,9 +1,8 @@
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw0U-Vg8JfuaI68a125Zop3eieiu_iUiJUSX7bqQKwbw9D9xEcMrrya3JqjpuSwaMat/exec";
-const POS_PIN = "2806"; // Cambia este PIN por el que prefieras
+const CAJA_CACHE_KEY = "bricks_caja_snapshot_v1";
 
-// Respaldo local en caso de que aún no conectes Sheets o falle la red
 const FALLBACK_PRODUCTS = [
-  { id: "BBP", nombre: "BRICK’S BITE PACK (20 pzas)", categoria: "boxes", precio: 60, stock: 10, unidad: "cajas" },
+  { id: "box6", nombre: "BRICK’S BITE PACK (20 pzas)", categoria: "boxes", precio: 60, stock: 10, unidad: "cajas" },
   { id: "masa_b2b", nombre: "Masa Cruda Chocolate Chip (1 kg)", categoria: "b2b", precio: 415, stock: 10, unidad: "kg" },
   { id: "BMB", nombre: "BRICK’S MEGA BITE (~53 pzas)", categoria: "boxes", precio: 199, stock: 2, unidad: "cajas" }
 ];
@@ -21,42 +20,43 @@ const money = (n) => `$${Number(n || 0).toFixed(0)} MXN`;
 
 function showToast(msg) {
   const t = $("posToast");
+  if (!t) return;
   t.textContent = msg;
   t.classList.add("show");
   setTimeout(() => t.classList.remove("show"), 2600);
 }
 
-// 1. BLOQUEO PIN
-$("pinSubmit").addEventListener("click", () => {
-  if ($("pinInput").value.trim() === POS_PIN) {
-    $("pinGate").style.display = "none";
-    sessionStorage.setItem("bricks_pos_auth", "1");
-    syncFromSheets();
-  } else {
-    $("pinError").textContent = "PIN incorrecto.";
+function loadCachedCajaSnapshot() {
+  try {
+    const raw = localStorage.getItem(CAJA_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.data ? parsed : null;
+  } catch (_) {
+    return null;
   }
-});
-
-$("pinInput").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") $("pinSubmit").click();
-});
-
-if (sessionStorage.getItem("bricks_pos_auth") === "1") {
-  $("pinGate").style.display = "none";
 }
 
-// 2. NAVEGACIÓN POR PESTAÑAS
+function saveCachedCajaSnapshot(data) {
+  try {
+    localStorage.setItem(CAJA_CACHE_KEY, JSON.stringify({
+      savedAt: new Date().toISOString(),
+      data
+    }));
+  } catch (_) {}
+}
+
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
     document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
     btn.classList.add("active");
-    $(`tab-${btn.dataset.tab}`).classList.add("active");
+    const panel = $(`tab-${btn.dataset.tab}`);
+    if (panel) panel.classList.add("active");
   });
 });
 
-// 3. SINCRONIZACIÓN CON GOOGLE SHEETS
-async function syncFromSheets() {
+window.syncFromSheets = async function syncFromSheets() {
   if (!APPS_SCRIPT_URL.startsWith("http")) {
     $("syncStatus").textContent = "Modo local (configura APPS_SCRIPT_URL)";
     renderAll();
@@ -67,21 +67,37 @@ async function syncFromSheets() {
   try {
     const res = await fetch(`${APPS_SCRIPT_URL}?action=sync`, { cache: "no-store" });
     const data = await res.json();
-    if (data.ok) {
+    if (data && data.ok) {
       if (data.productos && data.productos.length) state.productos = data.productos;
       state.turnoActivo = data.turnoActivo || null;
       state.ventas = data.ventas || [];
       state.movimientos = data.movimientos || [];
+      saveCachedCajaSnapshot({
+        productos: state.productos,
+        turnoActivo: state.turnoActivo,
+        ventas: state.ventas,
+        movimientos: state.movimientos
+      });
       $("syncStatus").textContent = `Conectado · ${new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}`;
     } else {
-      $("syncStatus").textContent = data.error || "Error al sincronizar";
+      $("syncStatus").textContent = (data && data.error) || "Error al sincronizar";
     }
   } catch (err) {
     console.error("Error GET Apps Script:", err);
-    $("syncStatus").textContent = "Sin conexión (usando caché local)";
+    const snap = loadCachedCajaSnapshot();
+    if (snap && snap.data) {
+      state.productos = snap.data.productos || state.productos;
+      state.turnoActivo = snap.data.turnoActivo ?? state.turnoActivo;
+      state.ventas = snap.data.ventas || state.ventas;
+      state.movimientos = snap.data.movimientos || state.movimientos;
+      const hora = new Date(snap.savedAt).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+      $("syncStatus").textContent = `Respaldo local · ${hora}`;
+    } else {
+      $("syncStatus").textContent = "Sin conexión (usando caché local)";
+    }
   }
   renderAll();
-}
+};
 
 async function postToSheets(payload) {
   if (!APPS_SCRIPT_URL.startsWith("http")) {
@@ -109,7 +125,6 @@ async function postToSheets(payload) {
   }
 }
 
-// 4. RENDERIZADO DE PRODUCTOS Y TICKET
 function renderProducts() {
   const container = $("posProducts");
   container.innerHTML = state.productos.map((p) => {
@@ -209,7 +224,6 @@ $("clearTicket").addEventListener("click", () => {
   renderTicket();
 });
 
-// 5. COBRAR VENTA Y DESCONTAR INVENTARIO
 $("btnCheckoutPOS").addEventListener("click", async () => {
   if (!state.ticket.length) return showToast("Agrega al menos un producto.");
   if (!state.turnoActivo) return showToast("Abre un turno en la pestaña 'Corte y Movimientos' primero.");
@@ -241,13 +255,12 @@ $("btnCheckoutPOS").addEventListener("click", async () => {
     state.ticket = [];
     $("saleClient").value = "";
     $("cashReceived").value = "";
-    await syncFromSheets();
+    await window.syncFromSheets();
   } else if (res.error) {
     showToast(`Error al cobrar: ${res.error}`);
   }
 });
 
-// 6. PEDIDOS PENDIENTES WEB / WHATSAPP
 function renderPendingOrders() {
   const pendientes = state.ventas.filter((v) => v.estado === "PENDIENTE");
   $("pendingCount").textContent = pendientes.length;
@@ -296,7 +309,7 @@ function renderPendingOrders() {
 
       if (res.ok) {
         showToast("Pedido cobrado e inventario descontado.");
-        await syncFromSheets();
+        await window.syncFromSheets();
       } else if (res.error) {
         showToast(`Error al cobrar pedido: ${res.error}`);
       }
@@ -304,7 +317,6 @@ function renderPendingOrders() {
   });
 }
 
-// 7. TURNO: APERTURA, MOVIMIENTOS Y CORTE
 function renderTurno() {
   const badge = $("turnoBadge");
   if (!state.turnoActivo) {
@@ -362,7 +374,7 @@ $("btnOpenTurno").addEventListener("click", async () => {
 
   if (res.ok) {
     showToast("Turno abierto correctamente.");
-    await syncFromSheets();
+    await window.syncFromSheets();
   } else if (res.error) {
     showToast(`No se pudo abrir: ${res.error}`);
   }
@@ -385,7 +397,7 @@ $("btnAddMov").addEventListener("click", async () => {
     $("movConcept").value = "";
     $("movAmount").value = "";
     showToast("Movimiento guardado.");
-    await syncFromSheets();
+    await window.syncFromSheets();
   } else if (res.error) {
     showToast(`Error al guardar: ${res.error}`);
   }
@@ -417,13 +429,13 @@ $("btnCloseTurno").addEventListener("click", async () => {
       `Diferencia: ${money(r.diferencia)}`
     );
     $("countedCash").value = "";
-    await syncFromSheets();
+    await window.syncFromSheets();
   } else if (res.error) {
     showToast(`Error al cerrar turno: ${res.error}`);
   }
 });
 
-$("btnSync").addEventListener("click", syncFromSheets);
+$("btnSync").addEventListener("click", window.syncFromSheets);
 
 function renderAll() {
   renderProducts();
@@ -431,6 +443,7 @@ function renderAll() {
   renderPendingOrders();
   renderTurno();
 }
+
 function openManualOrderModal() {
   const sel = $("manProdSelect");
   sel.innerHTML = state.productos
@@ -487,9 +500,10 @@ $("btnSaveManualOrder").addEventListener("click", async () => {
   if (res.ok) {
     closeManualOrderModal();
     showToast("Pedido manual agregado a pendientes.");
-    await syncFromSheets();
+    await window.syncFromSheets();
   } else if (res.error) {
     showToast(`No se pudo guardar: ${res.error}`);
   }
 });
-syncFromSheets();
+
+window.syncFromSheets();
