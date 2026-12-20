@@ -9,20 +9,16 @@
   <link rel="stylesheet" href="lock-screen.css">
   <meta name="theme-color" content="#542E0C" />
 
-  <!-- Soporte específico para iOS (iPhone) -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Brick's CRM" />
 
-  <!-- Favicon estándar para navegadores -->
   <link rel="icon" type="image/webp" sizes="32x32" href="assets/logo-bricks.webp" />
   <link rel="icon" type="image/webp" sizes="16x16" href="assets/logo-bricks.webp" />
   <link rel="shortcut icon" href="assets/logo-bricks.webp" />
-
-  <!-- Ícono al guardar en pantalla de inicio (iPhone / iPad) -->
   <link rel="apple-touch-icon" sizes="180x180" href="assets/logo-bricks.webp" />
 </head>
-<body>
+<body data-lock-module="clientes">
 
   <header class="topbar">
     <div class="brand">
@@ -42,7 +38,6 @@
       <button type="button" class="tab-btn" id="btnTabLista" onclick="mostrarTab('lista')">Ver Clientes</button>
     </div>
 
-    <!-- FORMULARIO -->
     <section id="tab-form" class="card">
       <form id="clienteForm">
         <label for="negocio">Nombre del Negocio *</label>
@@ -113,7 +108,6 @@
       </form>
     </section>
 
-    <!-- LISTA -->
     <section id="tab-lista" class="hidden">
       <div class="filtros">
         <input type="text" id="buscador" placeholder="Buscar negocio, colonia, día o estatus..." oninput="filtrarLista()" />
@@ -124,7 +118,6 @@
   </main>
 
   <script src="clientes.js"></script>
-
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
@@ -132,32 +125,6 @@
       });
     }
   </script>
-
   <script src="lock-screen.js"></script>
 </body>
 </html>
-```[cite: 6]
-
----
-
-### 3. `cotizador-b2b.html` (encabezado corregido con `<div class="container">` y cierre de `<div>`)
-
-En el cuerpo de `cotizador-b2b.html`, el bloque superior queda así (manteniendo intactos tus estilos, tablas, scripts y registro de `sw.js`)[cite: 8]:
-
-```html
-<body>
-  <div class="container">
-    <section class="brand-header">
-      <div>
-        <h1 class="brand-title">Brick's Baked Bites</h1>
-        <p class="brand-sub">Proveeduría B2B · Rendimiento y Utilidad para Cafeterías · Delicias y Meoqui</p>
-      </div>
-      <div>
-        <nav class="nav-links">
-          <a href="caja.html">Caja</a>
-          <a href="inventario.html">Inventario</a>
-          <a href="clientes.html" class="active">Clientes</a>
-        </nav>
-      </div>
-    </section>
-```[cite: 8]
