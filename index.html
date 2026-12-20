@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Brick’s Bites">
-<link rel="apple-touch-icon" href="assets/logo-bricks.webp">
+<link rel="apple-mobile-web-app-icon" href="assets/logo-bricks.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -300,43 +300,5 @@
     });
   }
 </script>
-
-  <script>
-  (function () {
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw0U-Vg8JfuaI68a125Zop3eieiu_iUiJUSX7bqQKwbw9D9xEcMrrya3JqjpuSwaMat/exec";
-    const checkoutBtn = document.getElementById("checkout");
-    if (!checkoutBtn || !APPS_SCRIPT_URL.startsWith("http")) return;
-
-    checkoutBtn.addEventListener("click", () => {
-      try {
-        const rawCart = JSON.parse(localStorage.getItem("bricks_cart") || "[]");
-        if (!rawCart.length) return;
-
-        const items = rawCart.map((i) => ({
-          id: i.id,
-          nombre: i.name || i.id,
-          precio: Number(i.price || 60),
-          qty: Number(i.qty || 1)
-        }));
-        const total = items.reduce((s, i) => s + i.precio * i.qty, 0);
-        const resumen = items.map((i) => `${i.qty}x ${i.nombre}`).join(", ");
-        const notes = (document.getElementById("orderNotes")?.value || "").trim();
-
-        fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          body: JSON.stringify({
-            action: "registrar_pedido_web",
-            cliente: notes ? `Web (${notes})` : "Cliente Web",
-            items,
-            resumen,
-            total
-          })
-        });
-      } catch (_) {}
-    });
-  })();
-</script>
-  
 </body>
 </html>
